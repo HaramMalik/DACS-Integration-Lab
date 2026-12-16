@@ -1,0 +1,7 @@
+1 outside approval
+2 unresolved
+3 reported only
+4 inconsistent
+5 inconsistent
+6 inconsistent
+7 simulated match

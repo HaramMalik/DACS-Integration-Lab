@@ -1,0 +1,19 @@
+name: Integration request
+description: Propose one agent workflow using synthetic information only.
+title: "[Integration] "
+body:
+  - type: markdown
+    attributes:
+      value: "This issue is public. Keep customer data, wallet details, private links and credentials out of it."
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Which action should a reviewer be able to verify?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: What synthetic evidence is available and what result would count as success?
+    validations:
+      required: true
