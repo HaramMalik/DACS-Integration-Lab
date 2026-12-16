@@ -1,4 +1,6 @@
-![DACS Integration Lab — Demos Network ecosystem. Identify, vet, negotiate, settle and verify.](docs/header.svg)
+[![Demos Network homepage showing the five stages of agentic commerce](docs/demos-network.webp)](https://demos.sh)
+
+<sub>Image from [Demos Network](https://demos.sh). The on-chain receipt shown belongs to the website illustration. This lab runs offline.</sub>
 
 [![CI](https://github.com/HaramMalik/DACS-Integration-Lab/actions/workflows/replay.yml/badge.svg?branch=main)](https://github.com/HaramMalik/DACS-Integration-Lab/actions/workflows/replay.yml)
 [![DACS v0.1](https://img.shields.io/badge/DACS-v0.1-2B36D9)](docs/standard.md)
@@ -7,11 +9,21 @@
 
 # DACS Integration Lab
 
+This independent lab demonstrates the [Demos Agent Commerce Standards (DACS)](https://github.com/DACS-Agent-commerce/DACS-Standard) using a published test vector and synthetic integration examples.
+
 **Can another system check what an agent agreed to, what it paid and where the result went?** This lab shows how to inspect signed commerce records and where a reviewer still needs independent evidence.
 
-**Maintained by [Haram Malik](https://github.com/HaramMalik)** · AI infrastructure and technical partnerships · [Integration inquiries](mailto:malik@kynesys.xyz)
+**Maintained by [Haram Malik](https://github.com/HaramMalik)** · AI infrastructure and technical partnerships · [malik@kynesys.xyz](mailto:malik@kynesys.xyz) · [LinkedIn](https://www.linkedin.com/in/harammalik/)
 
 [Official DACS standard](https://github.com/DACS-Agent-commerce/DACS-Standard) · [Demos Network](https://demos.sh) · [Architecture](docs/architecture.md) · [Roadmap](docs/roadmap.md) · [Changes](CHANGELOG.md)
+
+## Start here
+
+| Your goal | First step |
+| --- | --- |
+| Evaluate the evidence | [Inspect the signed example](fixtures/lifecycle.json) and [compare expected results](docs/lifecycle.txt) |
+| Assess a Demos Network integration | [Review the five substrate requirements](docs/standard.md#demos-integration-boundaries) |
+| Scope a pilot | [Describe one synthetic workflow](#explore-an-integration) and define the pass criterion |
 
 ## Run the five-stage example
 
@@ -63,7 +75,7 @@ Each record also carries an order ID. Even a matching destination fails reconcil
 - [Architecture and evidence boundaries](docs/architecture.md) explains the model and its limits.
 - [Roadmap](docs/roadmap.md) describes what would justify a pilot.
 - [Contributing](CONTRIBUTING.md) covers test cases and evidence.
-- [MIT license](LICENSE) applies to the lab.
+- [MIT license](LICENSE) covers the lab code. The Demos website screenshot and branding are excluded. The upstream fixture carries its [own MIT notice](fixtures/LICENSE).
 
 ## Explore an integration
 
