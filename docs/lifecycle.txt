@@ -1,0 +1,11 @@
+DACS-1 Listing hash OK | Ed25519 signatures: 1
+DACS-2 CompositeVerificationRecord hash OK | Ed25519 signatures: 1
+DACS-3 AgreementDocument hash OK | Ed25519 signatures: 2
+DACS-4 SettlementEvidence hash OK | Ed25519 signatures: 1
+DACS-5 AttestationBundle hash OK | Ed25519 signatures: 2
+Rejected: missing stage
+Rejected: reordered stages
+Rejected: wrong signing domain
+Rejected: modified payment amount
+Rejected: modified bundle with recalculated hash
+Rejected: same signer repeated

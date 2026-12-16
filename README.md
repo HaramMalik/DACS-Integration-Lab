@@ -1,18 +1,45 @@
+![DACS Integration Lab — Demos Network ecosystem. Identify, vet, negotiate, settle and verify.](docs/header.svg)
+
+[![CI](https://github.com/HaramMalik/DACS-Integration-Lab/actions/workflows/replay.yml/badge.svg?branch=main)](https://github.com/HaramMalik/DACS-Integration-Lab/actions/workflows/replay.yml)
+[![DACS v0.1](https://img.shields.io/badge/DACS-v0.1-2B36D9)](docs/standard.md)
+[![Prototype](https://img.shields.io/badge/maturity-prototype-FF4808)](docs/roadmap.md)
+[![MIT](https://img.shields.io/badge/license-MIT-14172E)](LICENSE)
+
 # DACS Integration Lab
 
-![Demos Agent Commerce Standards · Independent engineering lab](docs/header.svg)
+**Can another system check what an agent agreed to, what it paid and where the result went?** This lab shows how to inspect signed commerce records and where a reviewer still needs independent evidence.
 
-**Haram Malik** · AI infrastructure and technical partnerships · [Contact](mailto:malik@kynesys.xyz)
+**Maintained by [Haram Malik](https://github.com/HaramMalik)** · AI infrastructure and technical partnerships · [Integration inquiries](mailto:malik@kynesys.xyz)
 
-Reproducible DACS integrations, verifiable AI agent infrastructure, cryptographic receipts and interoperability research.
+[Official DACS standard](https://github.com/DACS-Agent-commerce/DACS-Standard) · [Demos Network](https://demos.sh) · [Architecture](docs/architecture.md) · [Roadmap](docs/roadmap.md) · [Changes](CHANGELOG.md)
 
-This independent lab explores the [Demos Network](https://demos.network) ecosystem and the [Demos Agent Commerce Standards](https://github.com/DACS-Agent-commerce/DACS-Standard). The upstream project defines conformance. This repository contains a **prototype** with synthetic data. No partner endorsement or live deployment is claimed.
+## Run the five-stage example
 
-## Start with one order
+Run the following from a local checkout with Node.js 22 or 24. No wallet, API key, network call or package installation is required.
+
+```sh
+node examples/lifecycle.mjs
+```
+
+The replay checks **five content hashes and seven top-level Ed25519 signatures** from one [upstream example](fixtures/lifecycle.json). It then runs six negative cases. Try the final bundle case to see why recalculating a hash after editing an outcome cannot repair the signature.
+
+| Stage | Signed record | Local checks |
+| --- | --- | --- |
+| 01 · Identify | Listing | Listing hash and seller signature |
+| 02 · Vet | CompositeVerificationRecord | Record hash and verifier signature |
+| 03 · Negotiate | AgreementDocument | Listing reference and two distinct signatures |
+| 04 · Settle | SettlementEvidence | Evidence hash and signer’s signature |
+| 05 · Verify | AttestationBundle | Listing reference and two bundle signatures |
+
+[Expected output](docs/lifecycle.txt) · [Source revision and verification limits](docs/standard.md) · [Replay code](examples/lifecycle.mjs)
+
+> **Scope** · Independent engineering prototype for the Demos ecosystem. The pinned example uses legacy signature encoding. These checks do not certify DACS conformance, establish a live settlement or imply endorsement by Demos or a partner.
+
+## Test an integration
 
 An agent has approval to deliver order 1 to A. The service reports A, but a separate observation shows B. Can a reviewer catch the discrepancy without reading the order contents?
 
-Run these commands from the repository root with Python 3.10 or later. No dependencies, credentials or network access are needed.
+For this separate synthetic example, run these commands from the repository root with Python 3.10 or later. No dependencies, credentials or network access are needed.
 
 ```sh
 python3 examples/receipt.py
@@ -31,7 +58,7 @@ On Windows, use `py -3` in place of `python3`. [See the expected output](docs/re
 
 Each record also carries an order ID. Even a matching destination fails reconciliation when the observation belongs to another order. This example assumes reliable inputs and does not authenticate them.
 
-## Engineering notes
+## Contribute and review
 
 - [Architecture and evidence boundaries](docs/architecture.md) explains the model and its limits.
 - [Roadmap](docs/roadmap.md) describes what would justify a pilot.

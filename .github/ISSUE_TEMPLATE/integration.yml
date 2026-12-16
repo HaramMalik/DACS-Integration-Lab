@@ -4,7 +4,7 @@ title: "[Integration] "
 body:
   - type: markdown
     attributes:
-      value: "This issue is public. Keep customer data, wallet details, private links and credentials out of it."
+      value: "Use only material safe for public review. Keep customer data, wallet details, private links and credentials out of it."
   - type: textarea
     id: workflow
     attributes:

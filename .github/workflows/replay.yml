@@ -1,4 +1,4 @@
-name: Offline receipt example
+name: DACS lab checks
 on: [push, pull_request]
 permissions:
   contents: read
@@ -11,3 +11,10 @@ jobs:
           persist-credentials: false
       - run: python3 examples/receipt.py
       - run: python3 -m unittest discover -s tests -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check signed lifecycle and expected decisions
+        run: |
+          node examples/lifecycle.mjs > "$RUNNER_TEMP/lifecycle.txt"
+          diff -u docs/lifecycle.txt "$RUNNER_TEMP/lifecycle.txt"
