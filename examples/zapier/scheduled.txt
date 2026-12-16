@@ -1,0 +1,13 @@
+missing clock => unresolved
+failed schedule => unresolved
+unconfirmed sender => unresolved
+before scheduled time => pending
+time passed => unresolved
+one plausible post => candidate only
+two plausible posts => ambiguous
+other channel => unresolved
+cancellation => cancellation reported
+different cancellation => unresolved
+candidate plus cancellation => conflicting evidence
+wrong destination => outside approval
+missing scheduling ID => unresolved

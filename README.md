@@ -25,6 +25,15 @@ Reproducible examples for the [Demos Agent Commerce Standards (DACS)](https://gi
 | Assess a Demos Network integration | [Review the five substrate requirements](docs/standard.md#demos-integration-boundaries) |
 | Scope a pilot | [Describe one synthetic workflow](#explore-an-integration) and define the pass criterion |
 
+## Review an application example
+
+| Question | Offline walkthrough |
+| --- | --- |
+| Was a wallet attestation valid at order time? | [InsumerAPI · signed evidence and expiry](examples/insumerapi/) |
+| Does a scheduled Slack action prove a post appeared? | [Zapier MCP · reported and observed outcomes](examples/zapier/) |
+
+These independent examples use public test data or synthetic records. Neither demonstrates a deployed partner integration.
+
 ## Run the five-stage example
 
 Run the following from a local checkout with Node.js 22 or 24. No wallet, API key, network call or package installation is required.

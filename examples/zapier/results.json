@@ -1,0 +1,217 @@
+[
+  {
+    "name": "approved A, requested A, result A",
+    "input": {
+      "approved": "C001",
+      "requested": "C001",
+      "result": {
+        "ok": true,
+        "channel": "C001",
+        "ts": "1700000000.000021"
+      },
+      "lookup": null
+    },
+    "expected": "reported only",
+    "outcome": "reported only"
+  },
+  {
+    "name": "matching record",
+    "input": {
+      "approved": "C001",
+      "requested": "C001",
+      "result": {
+        "ok": true,
+        "channel": "C001",
+        "ts": "1700000000.000021"
+      },
+      "lookup": {
+        "channel": "C001",
+        "ts": "1700000000.000021"
+      }
+    },
+    "expected": "simulated lookup match",
+    "outcome": "simulated lookup match"
+  },
+  {
+    "name": "restricted B",
+    "input": {
+      "approved": "C001",
+      "requested": "C002",
+      "result": null,
+      "lookup": null
+    },
+    "expected": "outside allowed channel",
+    "outcome": "outside allowed channel"
+  },
+  {
+    "name": "absent input",
+    "input": {
+      "approved": "C001",
+      "requested": null,
+      "result": null,
+      "lookup": null
+    },
+    "expected": "required input missing",
+    "outcome": "required input missing"
+  },
+  {
+    "name": "no local grant",
+    "input": {
+      "approved": null,
+      "requested": "C001",
+      "result": null,
+      "lookup": null
+    },
+    "expected": "no approval",
+    "outcome": "no approval"
+  },
+  {
+    "name": "request without result",
+    "input": {
+      "approved": "C001",
+      "requested": "C001",
+      "result": null,
+      "lookup": null
+    },
+    "expected": "no result",
+    "outcome": "no result"
+  },
+  {
+    "name": "unsuccessful response",
+    "input": {
+      "approved": "C001",
+      "requested": "C001",
+      "result": {
+        "ok": false
+      },
+      "lookup": null
+    },
+    "expected": "unsuccessful result",
+    "outcome": "unsuccessful result"
+  },
+  {
+    "name": "absent output channel",
+    "input": {
+      "approved": "C001",
+      "requested": "C001",
+      "result": {
+        "ok": true,
+        "ts": "1700000000.000021"
+      },
+      "lookup": null
+    },
+    "expected": "destination unresolved",
+    "outcome": "destination unresolved"
+  },
+  {
+    "name": "inconsistent output",
+    "input": {
+      "approved": "C001",
+      "requested": "C001",
+      "result": {
+        "ok": true,
+        "channel": "C002",
+        "ts": "1700000000.000021"
+      },
+      "lookup": null
+    },
+    "expected": "reported channel mismatch",
+    "outcome": "reported channel mismatch"
+  },
+  {
+    "name": "scheduling fields only",
+    "input": {
+      "approved": "C001",
+      "requested": "C001",
+      "result": {
+        "channel": "C001",
+        "scheduled_message_id": "Q02",
+        "post_at": 100
+      },
+      "lookup": null
+    },
+    "expected": "pending scheduled post",
+    "outcome": "pending scheduled post"
+  },
+  {
+    "name": "scheduled",
+    "input": {
+      "approved": "C001",
+      "requested": "C001",
+      "result": {
+        "ok": true,
+        "channel": "C001",
+        "scheduled_message_id": "Q01"
+      },
+      "lookup": null,
+      "scheduled": true
+    },
+    "expected": "pending scheduled post",
+    "outcome": "pending scheduled post"
+  },
+  {
+    "name": "absent ts",
+    "input": {
+      "approved": "C001",
+      "requested": "C001",
+      "result": {
+        "ok": true,
+        "channel": "C001"
+      },
+      "lookup": null
+    },
+    "expected": "timestamp unresolved",
+    "outcome": "timestamp unresolved"
+  },
+  {
+    "name": "numeric ts",
+    "input": {
+      "approved": "C001",
+      "requested": "C001",
+      "result": {
+        "ok": true,
+        "channel": "C001",
+        "ts": 1700000000
+      },
+      "lookup": null
+    },
+    "expected": "timestamp unresolved",
+    "outcome": "timestamp unresolved"
+  },
+  {
+    "name": "lookup in B",
+    "input": {
+      "approved": "C001",
+      "requested": "C001",
+      "result": {
+        "ok": true,
+        "channel": "C001",
+        "ts": "1700000000.000021"
+      },
+      "lookup": {
+        "channel": "C002",
+        "ts": "1700000000.000021"
+      }
+    },
+    "expected": "lookup mismatch",
+    "outcome": "lookup mismatch"
+  },
+  {
+    "name": "different message",
+    "input": {
+      "approved": "C001",
+      "requested": "C001",
+      "result": {
+        "ok": true,
+        "channel": "C001",
+        "ts": "1700000000.000021"
+      },
+      "lookup": {
+        "channel": "C001",
+        "ts": "1700000000.000022"
+      }
+    },
+    "expected": "lookup mismatch",
+    "outcome": "lookup mismatch"
+  }
+]

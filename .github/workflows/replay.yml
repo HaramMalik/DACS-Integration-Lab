@@ -18,3 +18,10 @@ jobs:
         run: |
           node examples/lifecycle.mjs > "$RUNNER_TEMP/lifecycle.txt"
           diff -u docs/lifecycle.txt "$RUNNER_TEMP/lifecycle.txt"
+      - name: Replay offline application examples
+        shell: bash
+        run: |
+          set -eo pipefail
+          node examples/insumerapi/verify.mjs | diff -u examples/insumerapi/results.txt -
+          node examples/zapier/replay.mjs | diff -u examples/zapier/results.json -
+          node examples/zapier/scheduled.mjs | diff -u examples/zapier/scheduled.txt -
