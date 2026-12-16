@@ -9,13 +9,11 @@
 
 # DACS Integration Lab
 
-This independent lab demonstrates the [Demos Agent Commerce Standards (DACS)](https://github.com/DACS-Agent-commerce/DACS-Standard) using a published test vector and synthetic integration examples.
-
 **Can another system check what an agent agreed to, what it paid and where the result went?** This lab shows how to inspect signed commerce records and where a reviewer still needs independent evidence.
 
-**Maintained by [Haram Malik](https://github.com/HaramMalik)** · AI infrastructure and technical partnerships · [malik@kynesys.xyz](mailto:malik@kynesys.xyz) · [LinkedIn](https://www.linkedin.com/in/harammalik/)
+**Maintained by [Haram Malik](https://github.com/HaramMalik)** · AI infrastructure and Serial Architecture Entrepreneur · [malik@kynesys.xyz](mailto:malik@kynesys.xyz) · [LinkedIn](https://www.linkedin.com/in/harammalik/)
 
-[Official DACS standard](https://github.com/DACS-Agent-commerce/DACS-Standard) · [Demos Network](https://demos.sh) · [Architecture](docs/architecture.md) · [Roadmap](docs/roadmap.md) · [Changes](CHANGELOG.md)
+[Demos Network](https://demos.sh) · [Architecture](docs/architecture.md) · [Roadmap](docs/roadmap.md) · [Changes](CHANGELOG.md)
 
 ## Start here
 
