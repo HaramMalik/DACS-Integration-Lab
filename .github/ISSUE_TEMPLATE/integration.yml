@@ -4,7 +4,7 @@ title: "[Integration] "
 body:
   - type: markdown
     attributes:
-      value: "Use only material safe for public review. Keep customer data, wallet details, private links and credentials out of it."
+      value: "This issue is public. Use synthetic data only. Keep customer data, wallet details, private links and credentials out of it."
   - type: textarea
     id: workflow
     attributes:
@@ -15,5 +15,22 @@ body:
     id: evidence
     attributes:
       label: What synthetic evidence is available and what result would count as success?
+    validations:
+      required: true
+  - type: textarea
+    id: exception
+    attributes:
+      label: What should fail or remain unresolved?
+      description: For example, a service reports success but no independent observation is available.
+    validations:
+      required: true
+  - type: dropdown
+    id: goal
+    attributes:
+      label: What would you like reviewed?
+      options:
+        - Reproduce a result
+        - Review an evidence mapping
+        - Assess feasibility for a synthetic pilot
     validations:
       required: true

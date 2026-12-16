@@ -9,11 +9,13 @@
 
 # DACS Integration Lab
 
+Reproducible examples for the [Demos Agent Commerce Standards (DACS)](https://github.com/DACS-Agent-commerce/DACS-Standard). Run an offline verification, inspect cryptographic receipts and learn what evidence a live settlement would require.
+
 **Can another system check what an agent agreed to, what it paid and where the result went?** This lab shows how to inspect signed commerce records and where a reviewer still needs independent evidence.
 
 **Maintained by [Haram Malik](https://github.com/HaramMalik)** · AI infrastructure and Serial Architecture Entrepreneur · [malik@kynesys.xyz](mailto:malik@kynesys.xyz) · [LinkedIn](https://www.linkedin.com/in/harammalik/)
 
-[Demos Network](https://demos.sh) · [Architecture](docs/architecture.md) · [Roadmap](docs/roadmap.md) · [Changes](CHANGELOG.md)
+[Official DACS standard](https://github.com/DACS-Agent-commerce/DACS-Standard) · [Demos Network](https://demos.sh) · [Architecture](docs/architecture.md) · [Roadmap](docs/roadmap.md) · [Changes](CHANGELOG.md)
 
 ## Start here
 
@@ -77,4 +79,8 @@ Each record also carries an order ID. Even a matching destination fails reconcil
 
 ## Explore an integration
 
-[Propose a synthetic workflow](https://github.com/HaramMalik/DACS-Integration-Lab/issues/new?template=integration.yml) if you have repository access. For private scoping, [email Haram](mailto:malik@kynesys.xyz?subject=DACS%20integration%20inquiry). Describe one approved action, the result you can observe and a measurable acceptance criterion. Leave out credentials and customer records.
+**For public technical review**, [propose a synthetic workflow](https://github.com/HaramMalik/DACS-Integration-Lab/issues/new?template=integration.yml). Include the expected result and one case that should fail or remain unresolved. Anyone can read public issues.
+
+**For a private pilot**, [email Haram](mailto:malik@kynesys.xyz?subject=DACS%20pilot%20inquiry) with the workflow, who will review it, a measurable success criterion and your preferred review date. Keep credentials and customer records out of both channels.
+
+[See how a review progresses to a pilot and deployment](docs/roadmap.md). Commercial terms and client implementations stay outside this repository.

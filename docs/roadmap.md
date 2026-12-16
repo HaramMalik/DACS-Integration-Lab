@@ -1,11 +1,19 @@
-# Roadmap
+# From technical review to deployment
 
-| Stage | Evidence required |
+Start with one action. For example, an agent is authorized to deliver order 1 to A. A useful test checks that an observation for order 2 cannot confirm delivery of order 1, even when the destination matches.
+
+| Stage | Evidence needed to advance |
 | --- | --- |
-| Local prototype | Replay the example and compare output with the checked-in record |
-| External review | Record a reviewer’s findings against a specific revision |
-| Pilot | Agree on an owner, one action, permitted data and a pass criterion |
-| Integration | Reconcile a permitted test run with independent evidence |
-| Deployment | Obtain dated, partner-confirmed evidence for the target environment |
+| Local replay | Compare the output with the [published results](lifecycle.txt) at a specific commit. |
+| External review | A reviewer reproduces the result or documents a discrepancy. |
+| Discovery | Identify who owns the workflow, what decision the evidence supports and which records are available. |
+| Pilot agreement | Both sides confirm the owner, test scope, allowed data, pass criteria and review date in writing. |
+| Integration | Reconcile a permitted test run with an independent observation and record unresolved cases. |
+| Deployment | Obtain dated confirmation from the partner for the environment and workflow deployed. |
+| Ongoing support | Agree on support responsibilities, escalation contacts and review frequency if needed. |
 
-Only the local prototype is present. A review is not a pilot commitment. Record commercial outcomes separately and privately.
+## How to start
+
+[Open a public request with synthetic data](https://github.com/HaramMalik/DACS-Integration-Lab/issues/new?template=integration.yml) or [discuss a pilot privately](mailto:malik@kynesys.xyz?subject=DACS%20pilot%20inquiry).
+
+The repository demonstrates local prototypes. A review does not establish a pilot commitment. Keep letters of intent, pricing, private data and implementation details outside public issues and commits.
