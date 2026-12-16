@@ -42,28 +42,82 @@ function countsOK(a) {
         a.failCount===a.results.filter(r=>r.met===false).length
 }
 const ref={kid:ec,order:expected.order,id:expected.id,digest:digest(data.attestation),until:expiry(data.attestation)}
-function check(d,r,at) {
- const a=d.attestation, msg=preimage(a)
- if(d.kid!==ec||d.pqKid!==pq) return 'key'
- if(!d.sig||!verify('sha256',Buffer.from(msg),{key:publicEC,dsaEncoding:'ieee-p1363'},Buffer.from(d.sig,'base64'))) return 'ES256'
- if(!d.pqSig||!verify(null,Buffer.from('insumer.attestation.pq1\n'+msg),publicPQ,Buffer.from(d.pqSig,'base64'))) return 'ML-DSA-65'
- if(!conditionsOK(a)) return 'condition hash'
- if(!countsOK(a)) return 'counts'
- const end=expiry(a)
- if(typeof end==='string') return end
- if(!a.pass || a.results.length!==1 || a.results[0].type!=='token_balance') return 'scope'
- if(r.kid!==d.kid||r.order!==expected.order||a.id!==expected.id||r.id!==a.id||r.digest!==digest(a)) return 'association'
- const start=Date.parse(a.attestedAt)
- if(!Number.isSafeInteger(r.until)||!(r.until>start && r.until<=end)) return 'window'
- if(!Number.isSafeInteger(at)||!(at>=start && at<r.until)) return 'time'
- return 'match'
+const binding=JSON.parse(readFileSync(new URL('./binding.json', import.meta.url),'utf8'))
+const cutoff=Date.parse('2026-09-01T00:00:00Z')
+const published=Date.parse(binding.anchor.blockTimestamp)
+assert.equal(binding.classicalKid,ec)
+assert.equal(binding.pqKid,pq)
+function bindingEra(at) {
+ return !Number.isFinite(at)?'unknown':at<published?'before-published-anchor':'at-or-after-published-anchor'
+}
+function signatureVerdict(d,msg) {
+ if(d.kid==='insumer-trust-v2') return 'refuted'
+ if(d.kid!==ec) return 'unverifiable' // v1 and unknown schemes are out of scope
+ try {
+  return typeof d.sig==='string' && verify('sha256',Buffer.from(msg),{key:publicEC,dsaEncoding:'ieee-p1363'},Buffer.from(d.sig,'base64'))?'verified':'refuted'
+ } catch { return 'refuted' }
+}
+function pqVerdict(d,msg) {
+ if(!Object.hasOwn(d,'pqSig')) return 'absent'
+ if(d.kid==='insumer-trust-v2') return 'refuted'
+ if(d.kid!==ec || d.pqKid!==pq) return 'unverifiable'
+ try {
+  return typeof d.pqSig==='string' && verify(null,Buffer.from('insumer.attestation.pq1\n'+msg),publicPQ,Buffer.from(d.pqSig,'base64'))?'verified':'refuted'
+ } catch { return 'refuted' }
+}
+// Every result's signed block timestamp, falling back to signed issuance time if absent.
+function freshness(a,mode,now) {
+ const stamps=a.results.map(r=>Date.parse(r.blockTimestamp??a.attestedAt))
+ if(!stamps.length || stamps.some(t=>!Number.isFinite(t))) return 'unverifiable'
+ if(mode==='historical') return 'no-max-age'
+ if(!Number.isSafeInteger(now)) return 'unverifiable'
+ if(stamps.some(t=>t>now)) return 'future'
+ return stamps.some(t=>now-t>120000)?'stale':'pass'
+}
+function pqPolicy(verdict,mode,now) {
+ if(verdict==='refuted') return false
+ // Conservative local policy: present but unverifiable is refused in both modes.
+ if(verdict==='unverifiable') return false
+ return mode==='historical' || verdict==='verified' || now<cutoff
+}
+// For historical orders, at is the synthetic order clock. For live checks now
+// is independently supplied by the verifier. The replay never uses wall clock.
+function inspect(d,r,at,{mode='historical',now=at}={}) {
+ assert.ok(mode==='historical'||mode==='live')
+ const a=d.attestation,msg=preimage(a),end=expiry(a),start=Date.parse(a.attestedAt)
+ const clock=mode==='live'?now:at
+ const checks={
+  signature:signatureVerdict(d,msg),
+  conditionHashes:conditionsOK(a)?'pass':'refuted',
+  counts:countsOK(a)?'pass':'refuted',
+  freshness:freshness(a,mode,now),
+  expiry:typeof end==='string'?end:!Number.isSafeInteger(clock)?'unverifiable':clock<start?'before-issuance':clock>end?'expired':'pass',
+  postQuantum:pqVerdict(d,msg)
+ }
+ const era=bindingEra(start)
+ // A historical match without PQ is conditional evidence, not proof of existence at that time.
+ const provenance=checks.postQuantum==='verified'?'pq-signature-verified':'external-time-evidence-needed-if-classical-key-compromised'
+ let decision='match'
+ if(checks.signature!=='verified') decision=checks.signature==='unverifiable'?'key':'ES256'
+ else if(!pqPolicy(checks.postQuantum,mode,now)) decision=checks.postQuantum==='unverifiable'?'key':'ML-DSA-65'
+ else if(checks.conditionHashes!=='pass') decision='condition hash'
+ else if(checks.counts!=='pass') decision='counts'
+ else if(typeof end==='string') decision=end
+ else if(mode==='live'&&checks.freshness!=='pass') decision='freshness'
+ else if(mode==='historical'&&checks.freshness==='unverifiable') decision='freshness'
+ else if(!a.pass || a.results.length!==1 || a.results[0].type!=='token_balance') decision='scope'
+ else if(r.kid!==d.kid||r.order!==expected.order||a.id!==expected.id||r.id!==a.id||r.digest!==digest(a)) decision='association'
+ else if(!Number.isSafeInteger(r.until)||!(r.until>start && r.until<=end)) decision='window'
+ else if(!Number.isSafeInteger(clock)||!(clock>=start && clock<r.until)) decision='time'
+ return {decision,checks,bindingEra:era,provenance}
 }
 const flip=s=>{const b=Buffer.from(s,'base64');b[0]^=1;return b.toString('base64')}
-function test(label,want,edit=()=>{},at=expected.at){
+function test(label,want,edit=()=>{},at=expected.at,options={},expectedChecks={}){
  const d=structuredClone(data),r={...ref};edit(d,r)
- const result=check(d,r,at)
- console.log(label,'=>',result)
- assert.equal(result,want)
+ const result=inspect(d,r,at,options)
+ assert.equal(result.decision,want,label)
+ for(const [k,v] of Object.entries(expectedChecks)) assert.equal(result.checks[k],v,label+': '+k)
+ console.log(label,'=>',JSON.stringify(result))
 }
 test('historical order','match')
 test('changed result','ES256',d=>d.attestation.results[0].met=false)
@@ -74,7 +128,7 @@ test('unknown kid','key',d=>d.kid='other')
 test('unknown pqKid','key',d=>d.pqKid='other')
 test('changed sig','ES256',d=>d.sig=flip(d.sig))
 test('changed pqSig','ML-DSA-65',d=>d.pqSig=flip(d.pqSig))
-test('missing pqSig','ML-DSA-65',d=>delete d.pqSig)
+test('missing pqSig','match',d=>delete d.pqSig,expected.at,{}, {postQuantum:'absent'})
 test('before issuance','time',undefined,ref.until-1800001)
 test('last valid millisecond','match',undefined,ref.until-1)
 test('exact expiry','time',undefined,ref.until)
@@ -132,4 +186,44 @@ for(const [label,change,want] of [
  const ok=conditionsOK({results:[sample,r]})
  assert.equal(ok,want,label)
  console.log(label,'=>',ok?'match':'condition hash')
+}
+
+// Mode and independent-verdict regression cases on the same public fixture.
+const live={mode:'live',now:expected.at}
+test('historical no PQ fields','match',d=>{delete d.pqSig;delete d.pqKid},expected.at,{}, {postQuantum:'absent',freshness:'no-max-age'})
+test('historical present PQ missing kid','key',d=>delete d.pqKid,expected.at,{}, {postQuantum:'unverifiable'})
+test('historical other-artifact pqKid','key',d=>d.pqKid='insumer-trust-pq1',expected.at,{}, {postQuantum:'unverifiable'})
+test('historical other-artifact classical kid','ES256',d=>d.kid='insumer-trust-v2',expected.at,{}, {signature:'refuted',postQuantum:'refuted'})
+test('historical unknown classical kid, absent PQ','key',d=>{d.kid='unknown';delete d.pqSig},expected.at,{}, {signature:'unverifiable',conditionHashes:'pass',counts:'pass',freshness:'no-max-age',expiry:'pass',postQuantum:'absent'})
+test('historical unknown classical kid, present PQ','key',d=>{d.kid='unknown';d.attestation.passCount=9;d.attestation.results[0].conditionHash='bad'},expected.at,{}, {signature:'unverifiable',conditionHashes:'refuted',counts:'refuted',freshness:'no-max-age',expiry:'pass',postQuantum:'unverifiable'})
+test('historical multiple failures','ES256',d=>{d.sig=flip(d.sig);d.pqSig=flip(d.pqSig);d.attestation.failCount=9;delete d.attestation.expiresAt;d.attestation.results[0].conditionHash='bad'},expected.at,{}, {signature:'refuted',conditionHashes:'refuted',counts:'refuted',freshness:'no-max-age',expiry:'invalid expiry',postQuantum:'refuted'})
+test('historical PQ signature independent of classical signature','ES256',d=>d.sig=flip(d.sig),expected.at,{}, {signature:'refuted',postQuantum:'verified'})
+test('historical empty transmitted PQ signature','ML-DSA-65',d=>d.pqSig='',expected.at,{}, {postQuantum:'refuted'})
+test('live verified PQ','match',undefined,expected.at,live,{signature:'verified',conditionHashes:'pass',counts:'pass',freshness:'pass',expiry:'pass',postQuantum:'verified'})
+test('live absent PQ after cutoff','ML-DSA-65',d=>{delete d.pqKid;delete d.pqSig},expected.at,live,{postQuantum:'absent'})
+test('live unverifiable PQ after cutoff','key',d=>delete d.pqKid,expected.at,live,{postQuantum:'unverifiable'})
+test('live refuted PQ','ML-DSA-65',d=>d.pqSig=flip(d.pqSig),expected.at,live,{postQuantum:'refuted'})
+test('live stale block despite valid signatures','freshness',undefined,expected.at,{mode:'live',now:Date.parse(data.attestation.results[0].blockTimestamp)+120001},{freshness:'stale',signature:'verified',postQuantum:'verified'})
+test('live exact freshness boundary','match',undefined,expected.at,{mode:'live',now:Date.parse(data.attestation.results[0].blockTimestamp)+120000},{freshness:'pass'})
+test('live expired fixture at verifier time','freshness',undefined,expected.at,{mode:'live',now:ref.until+1},{freshness:'stale',expiry:'expired'})
+test('historical order remains historical when reviewed later','match',undefined,expected.at,{mode:'historical',now:ref.until+9999999},{freshness:'no-max-age',expiry:'pass'})
+test('live cutoff uses verifier clock rather than order timestamp','ML-DSA-65',d=>delete d.pqSig,cutoff-1,{mode:'live',now:expected.at},{postQuantum:'absent',freshness:'pass'})
+// Synthetic policy boundaries: not issuer-signed artifacts or network evidence.
+for(const [label,actual,want] of [
+ ['PQ policy before cutoff',pqPolicy('absent','live',cutoff-1),true],
+ ['PQ policy at cutoff',pqPolicy('absent','live',cutoff),false],
+ ['PQ policy after cutoff',pqPolicy('absent','live',cutoff+1),false],
+ ['historical absent PQ policy',pqPolicy('absent','historical',cutoff+1),true],
+ ['historical refuted PQ policy',pqPolicy('refuted','historical',cutoff-1),false],
+ ['binding before anchor',bindingEra(published-1),'before-published-anchor'],
+ ['binding exactly at anchor',bindingEra(published),'at-or-after-published-anchor'],
+ ['binding after anchor',bindingEra(published+1),'at-or-after-published-anchor'],
+ ['binding issuedAt is not anchor',bindingEra(Date.parse(binding.issuedAt)),'before-published-anchor'],
+ ['freshness fallback to issuance',freshness({attestedAt:new Date(1000).toISOString(),results:[{}]},'live',121000),'pass'],
+ ['freshness fallback stale',freshness({attestedAt:new Date(1000).toISOString(),results:[{}]},'live',121001),'stale'],
+ ['freshness future block',freshness({results:[{blockTimestamp:new Date(1001).toISOString()}]},'live',1000),'future'],
+ ['freshness malformed block',freshness({results:[{blockTimestamp:'invalid'}]},'live',1000),'unverifiable']
+]){
+ assert.equal(actual,want,label)
+ console.log(label,'=>',actual)
 }

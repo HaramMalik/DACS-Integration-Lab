@@ -1,0 +1,15 @@
+{
+  "source": "https://insumermodel.com/.well-known/pq-key-binding.json",
+  "classicalKid": "insumer-attest-v2",
+  "pqKid": "insumer-attest-pq1",
+  "issuedAt": "2026-09-01T23:26:11.010Z",
+  "anchor": {
+    "chain": "base",
+    "chainId": 8453,
+    "txHash": "0x30a10ccd49547c4bd9ebb47adce5d3470e4760ab456753d743597ebce6a455e6",
+    "blockNumber": 50758053,
+    "blockHash": "0x84ba3b7307100ec065eebc791bc5ed82c7847efd707fac4357780a4a03284a12",
+    "blockTimestamp": "2026-09-01T23:30:53.000Z",
+    "digest": "0x1b9abffd33007811b7dec2d407dea927e698d3d8bd11e86d7bd6e28f085e61e0"
+  }
+}
