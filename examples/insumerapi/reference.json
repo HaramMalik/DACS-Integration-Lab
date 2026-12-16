@@ -1,1 +1,7 @@
-{"order":"demo-order-01","id":"ATST-EBCC03C22FF000FA","digest":"b1e1aa63dba178632285071d08a76844407e6a906e9124a525b39de427458164","until":1788308371847}
+{
+  "kid": "insumer-attest-v2",
+  "order": "demo-order-01",
+  "id": "ATST-EBCC03C22FF000FA",
+  "digest": "b1e1aa63dba178632285071d08a76844407e6a906e9124a525b39de427458164",
+  "until": 1788308371847
+}

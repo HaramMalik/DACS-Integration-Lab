@@ -30,16 +30,29 @@ function expiry(a) {
  if(end>cap) return 'tampered'
  return end
 }
-const ref={order:expected.order,id:expected.id,digest:digest(data.attestation),until:expiry(data.attestation)}
+// Section 12 checks for the JSON subset in this v2 fixture.
+function conditionsOK({results}) {
+ return results.every(({evaluatedCondition:c,conditionHash})=>
+  c!==null && typeof c==='object' && !Array.isArray(c) &&
+  conditionHash==='0x'+hash('sha256',canonical(c)))
+}
+function countsOK(a) {
+ if(!Object.hasOwn(a,'passCount') && !Object.hasOwn(a,'failCount')) return true
+ return a.passCount===a.results.filter(r=>r.met===true).length &&
+        a.failCount===a.results.filter(r=>r.met===false).length
+}
+const ref={kid:ec,order:expected.order,id:expected.id,digest:digest(data.attestation),until:expiry(data.attestation)}
 function check(d,r,at) {
  const a=d.attestation, msg=preimage(a)
  if(d.kid!==ec||d.pqKid!==pq) return 'key'
  if(!d.sig||!verify('sha256',Buffer.from(msg),{key:publicEC,dsaEncoding:'ieee-p1363'},Buffer.from(d.sig,'base64'))) return 'ES256'
  if(!d.pqSig||!verify(null,Buffer.from('insumer.attestation.pq1\n'+msg),publicPQ,Buffer.from(d.pqSig,'base64'))) return 'ML-DSA-65'
+ if(!conditionsOK(a)) return 'condition hash'
+ if(!countsOK(a)) return 'counts'
  const end=expiry(a)
  if(typeof end==='string') return end
  if(!a.pass || a.results.length!==1 || a.results[0].type!=='token_balance') return 'scope'
- if(r.order!==expected.order||a.id!==expected.id||r.id!==a.id||r.digest!==digest(a)) return 'association'
+ if(r.kid!==d.kid||r.order!==expected.order||a.id!==expected.id||r.id!==a.id||r.digest!==digest(a)) return 'association'
  const start=Date.parse(a.attestedAt)
  if(!Number.isSafeInteger(r.until)||!(r.until>start && r.until<=end)) return 'window'
  if(!Number.isSafeInteger(at)||!(at>=start && at<r.until)) return 'time'
@@ -95,4 +108,28 @@ for(const [label,results,ms,want] of [
  const outcome=expiry({results,attestedAt:new Date(0).toISOString(),expiresAt:new Date(ms).toISOString()})
  assert.equal(outcome,want)
  console.log(label,'=>',outcome)
+}
+
+test('v1 out of scope','key',d=>d.kid='insumer-attest-v1')
+test('different reference kid','association',(_,r)=>r.kid='insumer-attest-v1')
+test('missing reference kid','association',(_,r)=>delete r.kid)
+test('changed pass count','counts',d=>d.attestation.passCount=0)
+test('changed fail count','counts',d=>d.attestation.failCount=1)
+test('missing pass count','counts',d=>delete d.attestation.passCount)
+test('missing fail count','counts',d=>delete d.attestation.failCount)
+test('both counts absent','match',d=>{delete d.attestation.passCount;delete d.attestation.failCount})
+// Condition edits invalidate the signature too. Exercise Check 2 separately.
+const sample=data.attestation.results[0]
+for(const [label,change,want] of [
+ ['condition key order',r=>r.evaluatedCondition=Object.fromEntries(Object.entries(r.evaluatedCondition).reverse()),true],
+ ['second condition changed',r=>r.evaluatedCondition.threshold='2',false],
+ ['missing condition',r=>delete r.evaluatedCondition,false],
+ ['missing condition hash',r=>delete r.conditionHash,false],
+ ['wrong condition hash',r=>r.conditionHash='0x'+'0'.repeat(64),false]
+]){
+ const r=structuredClone(sample)
+ change(r)
+ const ok=conditionsOK({results:[sample,r]})
+ assert.equal(ok,want,label)
+ console.log(label,'=>',ok?'match':'condition hash')
 }
