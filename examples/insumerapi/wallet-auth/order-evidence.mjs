@@ -60,6 +60,7 @@ export async function signOrderTransactional(args,privateKey,consumption){
   assert.equal(c.orderId,orderId);
   assert.equal(c.intentHash,intentHash(conditions));
   assert.ok(Number.isSafeInteger(proof.authenticatedAt)&&c.issuedAt<=proof.authenticatedAt&&proof.authenticatedAt<c.expiresAt&&proof.authenticatedAt<=now);
+  assert.ok(Number.isSafeInteger(c.issuanceBlock)&&c.issuanceBlock>=0&&proof.blockTag>=c.issuanceBlock,'authentication block predates challenge');
   const {verifyContractWallet}=await import('./contract-wallet.mjs');
   const block=await provider.getBlock(proof.blockTag);
   assert.ok(block&&block.hash===proof.blockHash,'historical block mismatch');
@@ -74,6 +75,14 @@ export async function signOrderTransactional(args,privateKey,consumption){
   const envelope={body,signature:sign(null,message(body),privateKey).toString('base64')};
   await consumption.consume(body.attestationId);
   return envelope;
+ }
+ // Separate subsequent finality check; does not turn historical replay into live authorization.
+ export async function confirmContractOrderFinality({envelope,provider,publicKey}){
+  const b=envelope.body;
+  assert.ok(verify(null,message(b),publicKey,Buffer.from(envelope.signature,'base64')));
+  assert.equal(b.schema,'dacs-lab.contract-order-evidence.v1');
+  const {confirmContractWalletFinality}=await import('./contract-wallet.mjs');
+  return confirmContractWalletFinality(provider,{chainId:b.proof.chainId,blockNumber:b.proof.blockTag,blockHash:b.proof.blockHash});
  }
  export async function verifyContractOrder({envelope,issuer,jwks,publicKey,audience,orderId,provider,chainId}){
   const b=envelope.body;
