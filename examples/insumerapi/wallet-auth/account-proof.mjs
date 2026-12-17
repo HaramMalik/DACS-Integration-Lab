@@ -47,7 +47,7 @@ export function verifyAccountCondition({wallet,result,header,finalizedHeight}){
  let balance,codeHash;
  if(value===null){
   assert.equal(quantity(p.balance),0n);assert.equal(quantity(p.nonce),0n);
-  assert.equal(p.codeHash.toLowerCase(),zero);assert.equal(p.storageHash.toLowerCase(),zero);
+  assert.ok([zero,emptyCode].includes(p.codeHash.toLowerCase()),'invalid absent code hash');assert.ok([zero,emptyTrie].includes(p.storageHash.toLowerCase()),'invalid absent storage hash');
   balance=0n;codeHash=emptyCode;
  }else{
   const fields=decodeRlp(value);assert.equal(fields.length,4);
@@ -58,7 +58,7 @@ export function verifyAccountCondition({wallet,result,header,finalizedHeight}){
  }
  let met;
  if(c.type==='account_code'){assert.equal(c.expect,'none');met=codeHash===emptyCode;}
- else{assert.equal(c.type,'token_balance');assert.equal(c.contractAddress,'native');assert.equal(c.operator,'gte');met=balance>=BigInt(c.threshold);}
+ else{assert.equal(c.type,'token_balance');assert.equal(c.contractAddress,'native');assert.equal(c.operator,'gte');assert.ok(typeof c.threshold==='string'&&/^\d+$/.test(c.threshold),'whole display-unit threshold required');met=balance>=BigInt(c.threshold)*10n**18n;}
  assert.equal(met,result.met);
  return {verified:true,absent:value===null,met};
 }
