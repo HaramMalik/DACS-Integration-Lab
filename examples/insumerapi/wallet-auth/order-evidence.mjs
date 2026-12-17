@@ -1,0 +1,32 @@
+import {createHash,sign,verify} from 'node:crypto';
+import assert from 'node:assert/strict';
+import {getAddress,verifyMessage} from 'ethers';
+import {challengeMessage} from './challenge.mjs';
+import {intentHash} from './live-request.mjs';
+import {evaluate} from './policy.mjs';
+const canonical=x=>Array.isArray(x)?'['+x.map(canonical).join(',')+']':x!==null&&typeof x==='object'?'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonical(x[k])).join(',')+'}':JSON.stringify(x);
+const digest=x=>createHash('sha256').update(canonical(x)).digest('hex');
+const message=b=>Buffer.from('dacs-lab.wallet-order-evidence.v1\n'+canonical(b));
+function bodyFor({proof,conditions,issuer,jwks,now,audience,orderId}){
+ const c=proof.challenge;
+ assert.equal(c.schema,'dacs-lab.wallet-challenge.v1');assert.equal(c.audience,audience);assert.equal(c.orderId,orderId);
+ assert.equal(c.intentHash,intentHash(conditions));
+ assert.equal(getAddress(verifyMessage(challengeMessage(c),proof.signature)),getAddress(c.wallet));
+ assert.ok(Number.isSafeInteger(proof.authenticatedAt)&&c.issuedAt<=proof.authenticatedAt&&proof.authenticatedAt<c.expiresAt&&proof.authenticatedAt<=now);
+ const policy=evaluate(issuer,c.wallet,conditions,jwks,now);
+ assert.ok(Date.parse(issuer.attestation.attestedAt)>=Math.floor(proof.authenticatedAt/1000)*1000);
+ return {schema:'dacs-lab.wallet-order-evidence.v1',orderId,audience,proof,conditions,issuerDigest:digest(issuer),...policy};
+}
+// Retain issuer response privately; it contains bearer JWTs. Trust the application
+// signing key out of band. This is not a DACS normative receipt or settlement.
+export function signOrder(args,privateKey){
+ const body=bodyFor(args);
+ return {body,signature:sign(null,message(body),privateKey).toString('base64')};
+}
+export function verifyOrder({envelope,issuer,jwks,publicKey,audience,orderId}){
+ const b=envelope.body;
+ assert.ok(verify(null,message(b),publicKey,Buffer.from(envelope.signature,'base64')));
+ const expected=bodyFor({proof:b.proof,conditions:b.conditions,issuer,jwks,now:b.evaluatedAt,audience,orderId});
+ assert.equal(canonical(b),canonical(expected));
+ return {decision:b.decision,historical:true,orderId:b.orderId};
+}
