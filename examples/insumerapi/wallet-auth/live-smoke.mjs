@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs';
+import {verifySubject} from './verify-subject.mjs';
 import assert from 'node:assert/strict';
 import { Wallet } from 'ethers';
 import { WalletChallenges, challengeMessage } from './challenge.mjs';
@@ -13,4 +15,11 @@ if(!data){const entry=r.issuerResult.content?.find(x=>x.type==='text');assert.ok
 const d=data.data??data;
 assert.ok(d.attestation?.id && typeof d.attestation.pass==='boolean','missing attestation');
 assert.ok(typeof d.jwt==='string'&&typeof d.pqJwt==='string','missing signed JWTs');
-console.log(JSON.stringify({wallet:wallet.address,attestationId:d.attestation.id,reportedPass:d.attestation.pass,decision:'unverified',note:'Connectivity only; no authorization or bearer artifacts published'}));
+const jwks=JSON.parse(readFileSync(new URL('../live/jwks.json',import.meta.url),'utf8'));
+const now=Date.now();
+const subject=verifySubject(d,r.proof.challenge.wallet,jwks,now);
+assert.throws(()=>verifySubject(d,Wallet.createRandom().address,jwks,now));
+assert.throws(()=>verifySubject({...d,jwt:d.jwt.slice(0,d.jwt.lastIndexOf('.')+1)+'AA'},wallet.address,jwks,now));
+assert.throws(()=>verifySubject({...d,pqJwt:d.pqJwt.slice(0,d.pqJwt.lastIndexOf('.')+1)+'AA'},wallet.address,jwks,now));
+assert.throws(()=>verifySubject(d,wallet.address,jwks,Date.parse(d.attestation.expiresAt)));
+console.log(JSON.stringify({wallet:subject.subject,attestationId:subject.attestationId,reportedPass:d.attestation.pass,subjectVerified:true,negativeCases:4,decision:'unverified-policy',note:'Pinned issuer keys; no authorization or bearer artifacts published'}));
