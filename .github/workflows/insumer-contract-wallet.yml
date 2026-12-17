@@ -39,7 +39,7 @@ jobs:
           import {PostgresChallenges,challengeSchema} from './postgres-challenges.mjs';
           import pg from 'pg';
           import {generateKeyPairSync,sign,createHash} from 'node:crypto';
-          import {signContractOrder,verifyContractOrder,AttestationConsumption} from './order-evidence.mjs';
+          import {signContractOrder,verifyContractOrder,confirmContractOrderFinality,AttestationConsumption} from './order-evidence.mjs';
           import {intentHash as hashIntent} from './live-request.mjs';
           const canonical=x=>Array.isArray(x)?'['+x.map(canonical).join(',')+']':x!==null&&typeof x==='object'?'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonical(x[k])).join(',')+'}':JSON.stringify(x);
           const ec=generateKeyPairSync('ec',{namedCurve:'prime256v1'}),pq=generateKeyPairSync('ml-dsa-65');
@@ -98,6 +98,9 @@ jobs:
               const now=Date.now(),issuer=fixture(address,now,met);
               const args={proof,conditions,issuer,jwks,now,audience:config.audience,orderId,provider,chainId:1337};
               const envelope=await signContractOrder(args,app.privateKey,consumption);
+              await confirmContractOrderFinality({envelope,provider,publicKey:app.publicKey});
+              const reorgProvider={getNetwork:()=>provider.getNetwork(),getBlock:async tag=>{const b=await provider.getBlock(tag);return tag===proof.blockTag?{hash:'0x'+'00'.repeat(32),number:b.number}:b;}};
+              await assert.rejects(confirmContractOrderFinality({envelope,provider:reorgProvider,publicKey:app.publicKey}),/reorganized/);
               const replay={envelope,issuer,jwks,publicKey:app.publicKey,audience:config.audience,orderId,provider,chainId:1337};
               assert.equal((await verifyContractOrder(replay)).decision,met?'accept-condition':'refuse-condition');
               await assert.rejects(verifyContractOrder({...replay,orderId:'wrong'}));
