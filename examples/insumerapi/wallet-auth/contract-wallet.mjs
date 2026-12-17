@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {Interface,hashMessage,getAddress} from 'ethers';
 import {challengeMessage} from './challenge.mjs';
 const abi=new Interface(['function isValidSignature(bytes32 hash, bytes signature) view returns (bytes4)']);
-// Explicit chain and finalized block; provider trust is external.
+// Explicit chain and numbered block; live authentication may precede finality. Provider trust is external.
 export async function verifyContractWallet({provider,challenge,signature,chainId,blockTag}){
  assert.equal((await provider.getNetwork()).chainId,BigInt(chainId));
  assert.ok(typeof blockTag==='number'&&Number.isSafeInteger(blockTag)&&blockTag>=0);
