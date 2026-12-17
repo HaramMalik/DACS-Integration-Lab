@@ -107,8 +107,12 @@ jobs:
             const transportChallenge=await first.issue(address,'transport-order',hashIntent(conditions),provider,conditions);
             const transportResult=await requestEligibility({store:first,nonce:transportChallenge.nonce,signature:await owner.signMessage(challengeMessage(transportChallenge)),wallet:address,orderId:'transport-order',conditions,provider,merkle:true,transport:async(url,options)=>{const request=JSON.parse(options.body).params.arguments;assert.equal(request.wallet,address);assert.deepEqual(request.conditions,conditions);assert.equal(request.proof,'merkle');return new Response(JSON.stringify({jsonrpc:'2.0',id:1,result:{structuredContent:fixture(address,Date.now(),false)}}),{headers:{'content-type':'application/json'}});}});
             assert.equal(transportResult.decision,'unverified');
-            console.log('Contract native balance transport verified with synthetic issuer');
             const app=generateKeyPairSync('ed25519'),consumption=new TransactionalConsumption(pool,'insumer-attest-v2');
+            const transportArgs={proof:transportResult.proof,conditions,issuer:transportResult.issuerResult.structuredContent,jwks,now:Date.now(),audience:config.audience,orderId:'transport-order',provider,chainId:1};
+            const transportEnvelope=await signContractOrder(transportArgs,app.privateKey,consumption);
+            assert.equal((await verifyContractOrder({...transportArgs,envelope:transportEnvelope,publicKey:app.publicKey})).decision,'refuse-condition');
+            await assert.rejects(signContractOrder(transportArgs,app.privateKey,new TransactionalConsumption(pool,'insumer-attest-v2')), /attestation already consumed/);
+            console.log('Contract native balance transport, signed refusal, replay and PostgreSQL consumption verified with synthetic issuer');
             for(const met of [true,false]){
               const orderId='signed-order-'+met;
               const ch=await first.issue(address,orderId,hashIntent(conditions),provider,conditions);
@@ -117,7 +121,12 @@ jobs:
               const args={proof,conditions,issuer,jwks,now,audience:config.audience,orderId,provider,chainId:1};
               await assert.rejects(signContractOrder({...args,conditions:conditions.map(c=>({...c,chainId:1337}))},app.privateKey,consumption),/condition chain differs/);
               const envelope=await signContractOrder(args,app.privateKey,consumption);
-              await confirmContractOrderFinality({envelope,provider,publicKey:app.publicKey});
+              let finalized=false;
+              const delayedProvider={getNetwork:()=>provider.getNetwork(),send:async(method,params)=>{const b=await provider.send(method,params);return params[0]==='finalized'&&!finalized?{...b,number:'0x'+(proof.blockTag-1).toString(16)}:b;}};
+              await assert.rejects(confirmContractOrderFinality({envelope,provider:delayedProvider,publicKey:app.publicKey}),/not finalized/);
+              finalized=true;
+              await confirmContractOrderFinality({envelope,provider:delayedProvider,publicKey:app.publicKey});
+              console.log('Delayed finality: initially unfinalized rejected, subsequently finalized accepted');
               const reorgProvider={getNetwork:()=>provider.getNetwork(),send:async(method,params)=>{const b=await provider.send(method,params);return params[0]==='0x'+proof.blockTag.toString(16)?{...b,hash:'0x'+'00'.repeat(32)}:b;}};
               await assert.rejects(confirmContractOrderFinality({envelope,provider:reorgProvider,publicKey:app.publicKey}),/reorganized/);
               const replay={envelope,issuer,jwks,publicKey:app.publicKey,audience:config.audience,orderId,provider,chainId:1};
