@@ -1,7 +1,8 @@
 import { getAddress } from 'ethers';
 import { createHash } from 'node:crypto';
+const canonical=x=>Array.isArray(x)?'['+x.map(canonical).join(',')+']':x!==null&&typeof x==='object'?'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonical(x[k])).join(',')+'}':JSON.stringify(x);
 export function intentHash(conditions) {
-  return '0x'+createHash('sha256').update(JSON.stringify(conditions)).digest('hex');
+  return '0x'+createHash('sha256').update(canonical(conditions)).digest('hex');
 }
 // Transport only: returned issuer data is untrusted until signature, subject,
 // condition and freshness verification. Never log or publish bearer JWTs.
