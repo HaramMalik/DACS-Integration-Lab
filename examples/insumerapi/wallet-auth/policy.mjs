@@ -8,10 +8,19 @@ export function evaluate(d,wallet,conditions,jwks,now=Date.now()){
  const subject=verifySubject(d,wallet,jwks,now),a=d.attestation;
  assert.equal(conditions.length,1);assert.equal(a.results.length,1);
  const c=conditions[0],r=a.results[0];
- assert.equal(c.type,'token_balance');assert.equal(c.chainId,1);assert.equal(c.contractAddress,'native');
- assert.ok(typeof c.threshold==='string'&&/^\d+$/.test(c.threshold));
- assert.ok(['gte','lt'].includes(c.operator??'gte'));
- assert.equal(canonical(r.evaluatedCondition),canonical({type:c.type,chainId:c.chainId,contractAddress:c.contractAddress,operator:c.operator??'gte',threshold:c.threshold}));
+ assert.equal(c.chainId,1);
+ let expected;
+ if(c.type==='account_code'){
+  assert.equal(c.expect,'none');
+  assert.deepEqual(Object.keys(c).sort(),['chainId','expect','type']);
+  expected={type:c.type,chainId:c.chainId,expect:c.expect,operator:'code_state'};
+ }else{
+  assert.equal(c.type,'token_balance');assert.equal(c.contractAddress,'native');
+  assert.ok(typeof c.threshold==='string'&&/^\d+$/.test(c.threshold));
+  assert.deepEqual(Object.keys(c).sort(),['chainId','contractAddress','threshold','type']);
+  expected={type:c.type,chainId:c.chainId,contractAddress:c.contractAddress,operator:'gte',threshold:c.threshold};
+ }
+ assert.equal(canonical(r.evaluatedCondition),canonical(expected));
  assert.equal(r.conditionHash,sha(canonical(r.evaluatedCondition)));
  assert.equal(typeof r.met,'boolean');assert.equal(a.pass,r.met);
  assert.equal(a.passCount,r.met?1:0);assert.equal(a.failCount,r.met?0:1);
