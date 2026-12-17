@@ -24,7 +24,14 @@ jobs:
       - name: Genuine issuer connectivity (no credentials)
         if: github.event_name == 'push' && github.ref == 'refs/heads/insumer-wallet-auth-reference'
         run: |
-          node live-smoke.mjs
+          private_dir="$(mktemp -d)"
+          trap 'rm -rf "$private_dir"' EXIT
+          openssl genpkey -algorithm ED25519 -out "$private_dir/app.pem"
+          chmod 600 "$private_dir/app.pem"
+          DACS_PRIVATE_EVIDENCE_FILE="$private_dir/order.json" DACS_APP_SIGNING_KEY_FILE="$private_dir/app.pem" node live-smoke.mjs
+          test -s "$private_dir/order.json"
+          test "$(stat -c %a "$private_dir/order.json")" = 600
+          echo "Configured retention file verified after producer exit"
   acceptance-probe:
     runs-on: ubuntu-latest
     if: github.event_name == 'push'
