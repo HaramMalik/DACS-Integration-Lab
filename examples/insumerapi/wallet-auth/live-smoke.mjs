@@ -2,7 +2,7 @@ import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {retainEvidence,replayEvidence} from './evidence-store.mjs';
-import {generateKeyPairSync} from 'node:crypto';
+import {createPrivateKey,createPublicKey,generateKeyPairSync} from 'node:crypto';
 import {signOrder,verifyOrder} from './order-evidence.mjs';
 import {evaluate} from './policy.mjs';
 import {readFileSync} from 'node:fs';
@@ -11,10 +11,11 @@ import assert from 'node:assert/strict';
 import { Wallet } from 'ethers';
 import { WalletChallenges, challengeMessage } from './challenge.mjs';
 import { intentHash, requestEligibility } from './live-request.mjs';
-const wallet=Wallet.createRandom();
 const expected=process.argv.includes('--accept')?'accept-condition':'refuse-condition';
+if(expected==='accept-condition'&&!process.env.INSUMER_ACCEPT_WALLET_KEY) throw new Error('Acceptance requires an agent-controlled wallet meeting the positive balance threshold');
+const wallet=expected==='accept-condition'?new Wallet(process.env.INSUMER_ACCEPT_WALLET_KEY):Wallet.createRandom();
 const store=new WalletChallenges({audience:'dacs-lab-live-reference'});
-const conditions=[{type:'token_balance',chainId:1,contractAddress:'native',threshold:'1',...(expected==='accept-condition'?{operator:'lt'}:{})}];
+const conditions=[{type:'token_balance',chainId:1,contractAddress:'native',threshold:'1'}];
 const orderId='live-smoke-'+crypto.randomUUID();
 const c=store.issue(wallet.address,orderId,intentHash(conditions));
 const r=await requestEligibility({store,nonce:c.nonce,signature:await wallet.signMessage(challengeMessage(c)),wallet:wallet.address,orderId,conditions});
@@ -34,7 +35,10 @@ const policy=evaluate(d,wallet.address,conditions,jwks,now);
 assert.equal(policy.decision,expected);
 assert.throws(()=>evaluate(d,wallet.address,[{...conditions[0],threshold:'2'}],jwks,now));
 assert.throws(()=>evaluate(d,wallet.address,conditions,jwks,Date.parse(d.attestation.results[0].blockTimestamp)+120001));
-const {privateKey,publicKey}=generateKeyPairSync('ed25519');
+const permanent=process.env.DACS_PRIVATE_EVIDENCE_FILE;
+if(permanent&&!process.env.DACS_APP_SIGNING_KEY_FILE) throw new Error('Persistent evidence requires an independently retained application signing key');
+const privateKey=permanent?createPrivateKey(readFileSync(process.env.DACS_APP_SIGNING_KEY_FILE)):generateKeyPairSync('ed25519').privateKey;
+const publicKey=createPublicKey(privateKey);
 const audience='dacs-lab-live-reference';
 const envelope=signOrder({proof:r.proof,conditions,issuer:d,jwks,now,audience,orderId},privateKey);
 const replayArgs={envelope,issuer:d,jwks,publicKey,audience,orderId};
@@ -49,4 +53,8 @@ try {
  assert.equal(replayEvidence(path,{publicKey,audience,orderId,trustedJwks:jwks}).decision,policy.decision);
  assert.throws(()=>retainEvidence(path,{envelope,issuer:d,jwks}));
 } finally {rmSync(dir,{recursive:true,force:true});}
+if(permanent){
+ retainEvidence(permanent,{envelope,issuer:d,jwks});
+ assert.equal(replayEvidence(permanent,{publicKey,audience,orderId,trustedJwks:jwks}).decision,policy.decision);
+}
 console.log(JSON.stringify({wallet:subject.subject,attestationId:subject.attestationId,reportedPass:d.attestation.pass,subjectVerified:true,negativeCases:4,decision:policy.decision,policyNegativeCases:2,orderReplayVerified:true,privateStorageReplayVerified:true,orderNegativeCases:3,note:'Pinned issuer keys; no authorization or bearer artifacts published'}));
