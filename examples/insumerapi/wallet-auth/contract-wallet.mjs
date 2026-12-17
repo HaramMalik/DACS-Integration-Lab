@@ -14,26 +14,31 @@ export async function verifyContractWallet({provider,challenge,signature,chainId
  return true;
 }
 
+ // Direct RPC avoids ethers short-lived caching of latest and numbered headers.
+ async function freshBlock(provider,tag) {
+   const raw=await provider.send('eth_getBlockByNumber',[typeof tag==='number'?'0x'+tag.toString(16):tag,false]);
+   return raw&&{number:Number(BigInt(raw.number)),hash:raw.hash};
+ }
  // Live authentication helpers; callers must persist issuanceBlock with the challenge.
  export async function captureChallengeBlock(provider) {
-   const block = await provider.getBlock('latest');
+   const block = await freshBlock(provider,'latest');
    assert.ok(block && Number.isSafeInteger(block.number) && block.number >= 0 && block.hash, 'missing issuance block');
    return block.number;
  }
  export async function verifyFreshContractWallet({provider,challenge,signature,chainId,issuanceBlock}) {
    assert.ok(Number.isSafeInteger(issuanceBlock) && issuanceBlock >= 0, 'missing issuance block');
-   const block = await provider.getBlock('latest');
+   const block = await freshBlock(provider,'latest');
    assert.ok(block && block.hash && Number.isSafeInteger(block.number) && block.number >= issuanceBlock, 'authentication block predates challenge');
    await verifyContractWallet({provider,challenge,signature,chainId,blockTag:block.number});
-   const checked = await provider.getBlock(block.number);
+   const checked = await freshBlock(provider,block.number);
    assert.equal(checked?.hash,block.hash,'authentication block changed');
    return Object.freeze({chainId:String(chainId),blockNumber:block.number,blockHash:block.hash});
  }
  export async function confirmContractWalletFinality(provider,evidence) {
    assert.equal((await provider.getNetwork()).chainId,BigInt(evidence.chainId));
-   const finalized = await provider.getBlock('finalized');
+   const finalized = await freshBlock(provider,'finalized');
    assert.ok(finalized && finalized.number >= evidence.blockNumber,'authentication block not finalized');
-   const block = await provider.getBlock(evidence.blockNumber);
+   const block = await freshBlock(provider,evidence.blockNumber);
    assert.equal(block?.hash,evidence.blockHash,'authentication block reorganized');
    return true;
  }
