@@ -12,6 +12,7 @@ import { Wallet } from 'ethers';
 import { WalletChallenges, challengeMessage } from './challenge.mjs';
 import { intentHash, requestEligibility } from './live-request.mjs';
 import {verifyAccountCondition} from './account-proof.mjs';
+import {DurableConsumption} from './durable-consumption.mjs';
 import {finalizedHeader} from './finalized-header.mjs';
 const merkle=process.argv.includes('--merkle');
 const expected=process.argv.includes('--accept')?'accept-condition':'refuse-condition';
@@ -48,7 +49,7 @@ if(permanent&&!process.env.DACS_APP_SIGNING_KEY_FILE) throw new Error('Persisten
 const privateKey=permanent?createPrivateKey(readFileSync(process.env.DACS_APP_SIGNING_KEY_FILE)):generateKeyPairSync('ed25519').privateKey;
 const publicKey=createPublicKey(privateKey);
 const audience='dacs-lab-live-reference';
-const consumption=new AttestationConsumption();
+const consumption=process.env.DACS_CONSUMPTION_DIR?new DurableConsumption(process.env.DACS_CONSUMPTION_DIR):new AttestationConsumption();
 const envelope=signOrder({proof:r.proof,conditions,issuer:d,jwks,now,audience,orderId},privateKey,consumption);
 const otherOrder=orderId+'-other';
 const otherChallenge=store.issue(wallet.address,otherOrder,intentHash(conditions));
