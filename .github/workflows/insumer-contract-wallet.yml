@@ -107,7 +107,7 @@ jobs:
               const args={proof,conditions,issuer,jwks,now,audience:config.audience,orderId,provider,chainId:1337};
               const envelope=await signContractOrder(args,app.privateKey,consumption);
               await confirmContractOrderFinality({envelope,provider,publicKey:app.publicKey});
-              const reorgProvider={getNetwork:()=>provider.getNetwork(),getBlock:async tag=>{const b=await provider.getBlock(tag);return tag===proof.blockTag?{hash:'0x'+'00'.repeat(32),number:b.number}:b;}};
+              const reorgProvider={getNetwork:()=>provider.getNetwork(),send:async(method,params)=>{const b=await provider.send(method,params);return params[0]==='0x'+proof.blockTag.toString(16)?{...b,hash:'0x'+'00'.repeat(32)}:b;}};
               await assert.rejects(confirmContractOrderFinality({envelope,provider:reorgProvider,publicKey:app.publicKey}),/reorganized/);
               const replay={envelope,issuer,jwks,publicKey:app.publicKey,audience:config.audience,orderId,provider,chainId:1337};
               assert.equal((await verifyContractOrder(replay)).decision,met?'accept-condition':'refuse-condition');
