@@ -32,6 +32,10 @@ jobs:
           trap 'rm -rf "$private_dir"' EXIT
           openssl genpkey -algorithm ED25519 -out "$private_dir/app.pem"
           chmod 600 "$private_dir/app.pem"
-          DACS_PRIVATE_EVIDENCE_FILE="$private_dir/order.json" DACS_APP_SIGNING_KEY_FILE="$private_dir/app.pem" node live-smoke.mjs --merkle --${{ matrix.scenario }}
+          mkdir -m 700 "$private_dir/consumed"
+          DACS_CONSUMPTION_DIR="$private_dir/consumed" DACS_PRIVATE_EVIDENCE_FILE="$private_dir/order.json" DACS_APP_SIGNING_KEY_FILE="$private_dir/app.pem" node live-smoke.mjs --merkle --${{ matrix.scenario }}
           test -s "$private_dir/order.json.anchor.json"
           test "$(stat -c %a "$private_dir/order.json.anchor.json")" = 600
+          openssl pkey -in "$private_dir/app.pem" -pubout -out "$private_dir/app.pub"
+          order_id="$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1])).envelope.body.orderId)' "$private_dir/order.json")"
+          node replay-merkle.mjs "$private_dir/order.json" "$private_dir/app.pub" ../live/jwks.json dacs-lab-live-reference "$order_id"
