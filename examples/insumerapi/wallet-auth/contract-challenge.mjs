@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict';
 import {randomBytes} from 'node:crypto';
 import {getAddress} from 'ethers';
+import {intentHash as hashIntent} from './live-request.mjs';
 import {captureChallengeBlock,verifyFreshContractWallet} from './contract-wallet.mjs';
 export class ContractChallenges {
  #pending=new Map();
  constructor({audience,chainId,clock=Date.now,store}){assert.ok(typeof audience==='string'&&audience.length);assert.ok(Number.isSafeInteger(chainId)&&chainId>0);this.audience=audience;this.chainId=chainId;this.clock=clock;this.store=store;}
- async issue(wallet,orderId,intentHash,provider){
+ async issue(wallet,orderId,intentHash,provider,conditions){
+  assert.ok(Array.isArray(conditions)&&conditions.length===1,'exactly one condition required');
+  assert.equal(conditions[0].chainId,this.chainId,'condition chain differs from contract authentication chain');
+  assert.equal(intentHash,hashIntent(conditions),'condition intent mismatch');
   assert.equal((await provider.getNetwork()).chainId,BigInt(this.chainId));
   const issuanceBlock=await captureChallengeBlock(provider);
   assert.ok(typeof orderId==='string'&&orderId.length);assert.match(intentHash,/^0x[0-9a-f]{64}$/);
