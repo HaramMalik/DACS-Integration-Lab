@@ -41,7 +41,7 @@ jobs:
           import {generateKeyPairSync,sign,createHash} from 'node:crypto';
           import {signContractOrder,verifyContractOrder,confirmContractOrderFinality} from './order-evidence.mjs';
           import {TransactionalConsumption,consumptionSchema} from './transactional-consumption.mjs';
-          import {intentHash as hashIntent} from './live-request.mjs';
+          import {intentHash as hashIntent,requestEligibility} from './live-request.mjs';
           const canonical=x=>Array.isArray(x)?'['+x.map(canonical).join(',')+']':x!==null&&typeof x==='object'?'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonical(x[k])).join(',')+'}':JSON.stringify(x);
           const ec=generateKeyPairSync('ec',{namedCurve:'prime256v1'}),pq=generateKeyPairSync('ml-dsa-65');
           const jwks={keys:[{...ec.publicKey.export({format:'jwk'}),kid:'insumer-attest-v2'},{kid:'insumer-attest-pq1',pub:pq.publicKey.export({format:'der',type:'spki'}).subarray(-1952).toString('base64url')}]};
@@ -102,6 +102,10 @@ jobs:
             await assert.rejects(first.authenticate(revoked.nonce,revokedSig,{...ctx,orderId:'revoked-order'}),/invalid contract signature/);
             await first.authenticate(revoked.nonce,await replacement.signMessage(challengeMessage(revoked)),{...ctx,orderId:'revoked-order'});
             await (await wallet.setOwner(owner.address)).wait();
+            const transportChallenge=await first.issue(address,'transport-order',hashIntent(conditions),provider,conditions);
+            const transportResult=await requestEligibility({store:first,nonce:transportChallenge.nonce,signature:await owner.signMessage(challengeMessage(transportChallenge)),wallet:address,orderId:'transport-order',conditions,provider,merkle:true,transport:async(url,options)=>{const request=JSON.parse(options.body).params.arguments;assert.equal(request.wallet,address);assert.deepEqual(request.conditions,conditions);assert.equal(request.proof,'merkle');return new Response(JSON.stringify({jsonrpc:'2.0',id:1,result:{structuredContent:fixture(address,Date.now(),false)}}),{headers:{'content-type':'application/json'}});}});
+            assert.equal(transportResult.decision,'unverified');
+            console.log('Contract native balance transport verified with synthetic issuer');
             const app=generateKeyPairSync('ed25519'),consumption=new TransactionalConsumption(pool,'insumer-attest-v2');
             for(const met of [true,false]){
               const orderId='signed-order-'+met;
