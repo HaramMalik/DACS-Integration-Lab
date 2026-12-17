@@ -39,7 +39,8 @@ jobs:
           import {PostgresChallenges,challengeSchema} from './postgres-challenges.mjs';
           import pg from 'pg';
           import {generateKeyPairSync,sign,createHash} from 'node:crypto';
-          import {signContractOrder,verifyContractOrder,confirmContractOrderFinality,AttestationConsumption} from './order-evidence.mjs';
+          import {signContractOrder,verifyContractOrder,confirmContractOrderFinality} from './order-evidence.mjs';
+          import {TransactionalConsumption,consumptionSchema} from './transactional-consumption.mjs';
           import {intentHash as hashIntent} from './live-request.mjs';
           const canonical=x=>Array.isArray(x)?'['+x.map(canonical).join(',')+']':x!==null&&typeof x==='object'?'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonical(x[k])).join(',')+'}':JSON.stringify(x);
           const ec=generateKeyPairSync('ec',{namedCurve:'prime256v1'}),pq=generateKeyPairSync('ml-dsa-65');
@@ -55,6 +56,7 @@ jobs:
           }
           const pool=new pg.Pool({connectionString:'postgres://postgres:ci-only@localhost:5432/postgres'});
           await pool.query(challengeSchema);
+          await pool.query(consumptionSchema);
           const chain=ganache.provider({logging:{quiet:true},chain:{chainId:1}});
           try {
             const provider=new BrowserProvider(chain);
@@ -100,7 +102,7 @@ jobs:
             await assert.rejects(first.authenticate(revoked.nonce,revokedSig,{...ctx,orderId:'revoked-order'}),/invalid contract signature/);
             await first.authenticate(revoked.nonce,await replacement.signMessage(challengeMessage(revoked)),{...ctx,orderId:'revoked-order'});
             await (await wallet.setOwner(owner.address)).wait();
-            const app=generateKeyPairSync('ed25519'),consumption=new AttestationConsumption();
+            const app=generateKeyPairSync('ed25519'),consumption=new TransactionalConsumption(pool,'insumer-attest-v2');
             for(const met of [true,false]){
               const orderId='signed-order-'+met;
               const ch=await first.issue(address,orderId,hashIntent(conditions),provider,conditions);
@@ -116,7 +118,7 @@ jobs:
               assert.equal((await verifyContractOrder(replay)).decision,met?'accept-condition':'refuse-condition');
               await assert.rejects(verifyContractOrder({...replay,orderId:'wrong'}));
               await assert.rejects(verifyContractOrder({...replay,chainId:1337}));
-              await assert.rejects(signContractOrder(args,app.privateKey,consumption));
+              await assert.rejects(signContractOrder(args,app.privateKey,new TransactionalConsumption(pool,'insumer-attest-v2')), /attestation already consumed/);
               console.log(JSON.stringify({syntheticIssuer:true,contractOrderReplay:true,met,duplicateRejected:true}));
             }
           } finally {await pool.end();await chain.disconnect();}
