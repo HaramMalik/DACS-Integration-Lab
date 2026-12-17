@@ -1,0 +1,37 @@
+name: Insumer Merkle evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: [insumer-wallet-auth-reference]
+    paths: ['.github/workflows/insumer-merkle.yml']
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [accept, refuse]
+    defaults:
+      run:
+        working-directory: examples/insumerapi/wallet-auth
+    env:
+      DACS_ETH_RPC: https://ethereum-rpc.publicnode.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - name: Verify genuine proof and retain privately
+        run: |
+          private_dir="$(mktemp -d)"
+          trap 'rm -rf "$private_dir"' EXIT
+          openssl genpkey -algorithm ED25519 -out "$private_dir/app.pem"
+          chmod 600 "$private_dir/app.pem"
+          DACS_PRIVATE_EVIDENCE_FILE="$private_dir/order.json" DACS_APP_SIGNING_KEY_FILE="$private_dir/app.pem" node live-smoke.mjs --merkle --${{ matrix.scenario }}
+          test -s "$private_dir/order.json.anchor.json"
+          test "$(stat -c %a "$private_dir/order.json.anchor.json")" = 600
