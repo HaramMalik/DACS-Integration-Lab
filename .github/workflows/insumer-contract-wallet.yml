@@ -45,7 +45,7 @@ jobs:
           const ec=generateKeyPairSync('ec',{namedCurve:'prime256v1'}),pq=generateKeyPairSync('ml-dsa-65');
           const jwks={keys:[{...ec.publicKey.export({format:'jwk'}),kid:'insumer-attest-v2'},{kid:'insumer-attest-pq1',pub:pq.publicKey.export({format:'der',type:'spki'}).subarray(-1952).toString('base64url')}]};
           function fixture(wallet,now,met){
-            const evaluatedCondition={type:'token_balance',chainId:1,contractAddress:'native',operator:'gte',threshold:'1'};
+            const evaluatedCondition={type:'token_balance',chainId:1337,contractAddress:'native',operator:'gte',threshold:'1'};
             const conditionHash='0x'+createHash('sha256').update(canonical(evaluatedCondition)).digest('hex');
             const a={id:crypto.randomUUID(),pass:met,results:[{evaluatedCondition,conditionHash,met,blockTimestamp:new Date(now).toISOString()}],attestedAt:new Date(now).toISOString(),expiresAt:new Date(now+120000).toISOString(),passCount:met?1:0,failCount:met?0:1};
             const payload={iss:'https://api.insumermodel.com',sub:wallet,jti:a.id,pass:met,results:a.results,conditionHash:[conditionHash],iat:Math.floor(now/1000),exp:Math.floor((now+120000)/1000)};
@@ -97,7 +97,7 @@ jobs:
             await assert.rejects(first.authenticate(revoked.nonce,revokedSig,{...ctx,orderId:'revoked-order'}),/invalid contract signature/);
             await first.authenticate(revoked.nonce,await replacement.signMessage(challengeMessage(revoked)),{...ctx,orderId:'revoked-order'});
             await (await wallet.setOwner(owner.address)).wait();
-            const conditions=[{type:'token_balance',chainId:1,contractAddress:'native',threshold:'1'}];
+            const conditions=[{type:'token_balance',chainId:1337,contractAddress:'native',threshold:'1'}];
             const app=generateKeyPairSync('ed25519'),consumption=new AttestationConsumption();
             for(const met of [true,false]){
               const orderId='signed-order-'+met;
@@ -105,6 +105,7 @@ jobs:
               const proof=await second.authenticate(ch.nonce,await owner.signMessage(challengeMessage(ch)),{...ctx,orderId,intentHash:hashIntent(conditions)});
               const now=Date.now(),issuer=fixture(address,now,met);
               const args={proof,conditions,issuer,jwks,now,audience:config.audience,orderId,provider,chainId:1337};
+              await assert.rejects(signContractOrder({...args,conditions:conditions.map(c=>({...c,chainId:1}))},app.privateKey,consumption),/condition chain differs/);
               const envelope=await signContractOrder(args,app.privateKey,consumption);
               await confirmContractOrderFinality({envelope,provider,publicKey:app.publicKey});
               const reorgProvider={getNetwork:()=>provider.getNetwork(),send:async(method,params)=>{const b=await provider.send(method,params);return params[0]==='0x'+proof.blockTag.toString(16)?{...b,hash:'0x'+'00'.repeat(32)}:b;}};
