@@ -1,0 +1,23 @@
+name: Insumer public specification discovery
+on:
+  push:
+    branches: [insumer-wallet-auth-reference]
+    paths: ['.github/workflows/insumer-spec-discovery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Retrieve public OpenAPI specification
+        run: |
+          curl --fail --silent --show-error --location --proto '=https' --max-time 30 https://insumermodel.com/openapi.yaml -o "$RUNNER_TEMP/insumer-openapi.yaml"
+          python - <<'PY'
+          import os,re
+          from pathlib import Path
+          lines=Path(os.environ['RUNNER_TEMP'],'insumer-openapi.yaml').read_text().splitlines()
+          for i,line in enumerate(lines):
+              if re.search(r'token_balance|threshold|operator|conditionType|condition_type',line,re.I):
+                  print(f'{i+1}: '+line[:300])
+          PY
