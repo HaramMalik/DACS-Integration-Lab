@@ -8,8 +8,9 @@ import { Wallet } from 'ethers';
 import { WalletChallenges, challengeMessage } from './challenge.mjs';
 import { intentHash, requestEligibility } from './live-request.mjs';
 const wallet=Wallet.createRandom();
+const expected=process.argv.includes('--accept')?'accept-condition':'refuse-condition';
 const store=new WalletChallenges({audience:'dacs-lab-live-reference'});
-const conditions=[{type:'token_balance',chainId:1,contractAddress:'native',threshold:'1'}];
+const conditions=[{type:'token_balance',chainId:1,contractAddress:'native',threshold:expected==='accept-condition'?'0':'1'}];
 const orderId='live-smoke-'+crypto.randomUUID();
 const c=store.issue(wallet.address,orderId,intentHash(conditions));
 const r=await requestEligibility({store,nonce:c.nonce,signature:await wallet.signMessage(challengeMessage(c)),wallet:wallet.address,orderId,conditions});
@@ -26,6 +27,7 @@ assert.throws(()=>verifySubject({...d,jwt:d.jwt.slice(0,d.jwt.lastIndexOf('.')+1
 assert.throws(()=>verifySubject({...d,pqJwt:d.pqJwt.slice(0,d.pqJwt.lastIndexOf('.')+1)+'AA'},wallet.address,jwks,now));
 assert.throws(()=>verifySubject(d,wallet.address,jwks,Date.parse(d.attestation.expiresAt)));
 const policy=evaluate(d,wallet.address,conditions,jwks,now);
+assert.equal(policy.decision,expected);
 assert.throws(()=>evaluate(d,wallet.address,[{...conditions[0],threshold:'2'}],jwks,now));
 assert.throws(()=>evaluate(d,wallet.address,conditions,jwks,Date.parse(d.attestation.results[0].blockTimestamp)+120001));
 const {privateKey,publicKey}=generateKeyPairSync('ed25519');
