@@ -1,0 +1,50 @@
+name: Insumer deployed contract wallet
+on:
+  workflow_dispatch:
+  push:
+    branches: [insumer-wallet-auth-reference]
+    paths: ['.github/workflows/insumer-contract-wallet.yml']
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/insumerapi/wallet-auth
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund ganache@7.9.2 solc@0.8.24
+      - name: Deploy and verify actual contract calls
+        run: |
+          node --input-type=module <<'JS'
+          import ganache from 'ganache';
+          import solc from 'solc';
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          import {BrowserProvider,ContractFactory,Wallet} from 'ethers';
+          import {WalletChallenges,challengeMessage} from './challenge.mjs';
+          import {verifyContractWallet} from './contract-wallet.mjs';
+          const chain=ganache.provider({logging:{quiet:true},chain:{chainId:1337}});
+          try {
+            const provider=new BrowserProvider(chain);
+            const deployer=await provider.getSigner();
+            const owner=Wallet.createRandom();
+            const input={language:'Solidity',sources:{'wallet.sol':{content:readFileSync('contract-wallet.sol','utf8')}},settings:{evmVersion:'shanghai',outputSelection:{'*':{'*':['abi','evm.bytecode.object']}}}};
+            const compiled=JSON.parse(solc.compile(JSON.stringify(input)));
+            assert.ok(!compiled.errors?.some(x=>x.severity==='error'));
+            const c=compiled.contracts['wallet.sol'].TestContractWallet;
+            const wallet=await new ContractFactory(c.abi,c.evm.bytecode.object,deployer).deploy(owner.address);
+            const receipt=await wallet.deploymentTransaction().wait();
+            const challenge=new WalletChallenges({audience:'local-erc1271'}).issue(await wallet.getAddress(),'order','0x'+'ab'.repeat(32));
+            const signature=await owner.signMessage(challengeMessage(challenge));
+            const args={provider,challenge,signature,chainId:1337,blockTag:receipt.blockNumber};
+            assert.equal(await verifyContractWallet(args),true);
+            await assert.rejects(verifyContractWallet({...args,signature:await Wallet.createRandom().signMessage(challengeMessage(challenge))}));
+            await assert.rejects(verifyContractWallet({...args,challenge:{...challenge,orderId:'tampered'}}));
+            console.log('Deployed ERC-1271 contract: valid signature accepted; wrong signer and changed order rejected');
+          } finally {await chain.disconnect();}
+          JS
