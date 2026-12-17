@@ -19,9 +19,21 @@ function bodyFor({proof,conditions,issuer,jwks,now,audience,orderId}){
 }
 // Retain issuer response privately; it contains bearer JWTs. Trust the application
 // signing key out of band. This is not a DACS normative receipt or settlement.
-export function signOrder(args,privateKey){
+export class AttestationConsumption {
+ #seen=new Set();
+ consume(id){
+  assert.ok(typeof id==='string'&&id.length>0);
+  assert.ok(!this.#seen.has(id),'attestation already consumed');
+  this.#seen.add(id);
+ }
+}
+// Share one consumption store across all orders. Production requires durable atomic storage.
+export function signOrder(args,privateKey,consumption){
  const body=bodyFor(args);
- return {body,signature:sign(null,message(body),privateKey).toString('base64')};
+ assert.ok(consumption instanceof AttestationConsumption,'consumption store required');
+ const envelope={body,signature:sign(null,message(body),privateKey).toString('base64')};
+ consumption.consume(body.attestationId);
+ return envelope;
 }
 export function verifyOrder({envelope,issuer,jwks,publicKey,audience,orderId}){
  const b=envelope.body;
