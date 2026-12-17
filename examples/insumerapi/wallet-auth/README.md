@@ -64,3 +64,7 @@ Review commit: c04e474593081339a4a870617ddaf0223f318800
 ## Limits
 
 The contract-wallet CI uses an isolated EVM and synthetic issuer, not live Ethereum or live InsumerAPI contract-wallet acceptance. The combined contract-order fixture uses PostgreSQL transactional attestation consumption, including duplicate rejection across store instances. The native ETH request transport is exercised with a synthetic issuer; a genuine live contract-wallet run is not claimed. Automated production finality monitoring, encrypted retention, issuer key rotation and operational access controls remain outside the verified scope. No certification, formal partnership or commercial adoption is claimed.
+
+
+### Finishing review verification
+The [pinned finishing implementation](https://github.com/HaramMalik/DACS-Integration-Lab/tree/8e76bdf22de80df22965ce347bdbfa8597e8eecd/examples/insumerapi/wallet-auth) passed [contract/Merkle CI](https://github.com/HaramMalik/DACS-Integration-Lab/actions/runs/50163106217) and [DACS regression CI](https://github.com/HaramMalik/DACS-Integration-Lab/actions/runs/50163106088). Coverage includes simulated delayed finality and continuous synthetic issuer transport through signed refusal, historical replay and PostgreSQL duplicate rejection. Genuine mainnet contract-wallet issuer execution remains outside verified scope.
