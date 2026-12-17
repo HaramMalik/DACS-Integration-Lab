@@ -6,11 +6,11 @@ export function intentHash(conditions) {
 }
 // Transport only: returned issuer data is untrusted until signature, subject,
 // condition and freshness verification. Never log or publish bearer JWTs.
-export async function requestEligibility({store,nonce,signature,wallet,orderId,conditions,transport=fetch}) {
+export async function requestEligibility({store,nonce,signature,wallet,orderId,conditions,merkle=false,transport=fetch}) {
   const snapshot=structuredClone(conditions);
   if (!Array.isArray(snapshot)||snapshot.length!==1) throw new Error('reference requires one condition');
   const proof=store.authenticate(nonce,signature,{wallet,orderId,intentHash:intentHash(snapshot)});
-  const request={wallet:getAddress(proof.challenge.wallet),conditions:snapshot,format:'jwt'};
+  const request={wallet:getAddress(proof.challenge.wallet),conditions:snapshot,format:'jwt',...(merkle?{proof:'merkle'}:{})};
   const response=await transport('https://api.insumermodel.com/mcp',{
     method:'POST',redirect:'error',signal:AbortSignal.timeout(20000),
     headers:{'Content-Type':'application/json','Accept':'application/json, text/event-stream'},
