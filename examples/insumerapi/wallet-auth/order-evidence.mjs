@@ -57,6 +57,8 @@ export async function signOrderTransactional(args,privateKey,consumption){
   assert.equal(c.schema,'dacs-lab.contract-challenge.v1');
   assert.equal(c.audience,audience+':chain:'+chainId);
   assert.equal(proof.chainId,chainId);
+  assert.ok(Array.isArray(conditions)&&conditions.length===1,'exactly one condition required');
+  assert.equal(conditions[0].chainId,chainId,'condition chain differs from contract authentication chain');
   assert.equal(c.orderId,orderId);
   assert.equal(c.intentHash,intentHash(conditions));
   assert.ok(Number.isSafeInteger(proof.authenticatedAt)&&c.issuedAt<=proof.authenticatedAt&&proof.authenticatedAt<c.expiresAt&&proof.authenticatedAt<=now);
