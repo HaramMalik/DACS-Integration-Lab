@@ -1,0 +1,56 @@
+name: Insumer transactional consumption
+on:
+  workflow_dispatch:
+  push:
+    branches: [insumer-wallet-auth-reference]
+    paths: ['.github/workflows/insumer-postgres.yml']
+permissions:
+  contents: read
+jobs:
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: dacs
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: examples/insumerapi/wallet-auth
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund pg@8.16.3
+      - name: Verify independent connections and persistence
+        run: |
+          node --input-type=module <<'JS'
+          import pg from 'pg';
+          import assert from 'node:assert/strict';
+          import {TransactionalConsumption,consumptionSchema} from './transactional-consumption.mjs';
+          const config={connectionString:'postgres://postgres:ci-only@localhost:5432/dacs'};
+          const a=new pg.Pool(config),b=new pg.Pool(config);
+          try{
+            await a.query(consumptionSchema);
+            const results=await Promise.allSettled([new TransactionalConsumption(a,'issuer').consume('same'),new TransactionalConsumption(b,'issuer').consume('same')]);
+            assert.equal(results.filter(x=>x.status==='fulfilled').length,1);
+            assert.match(results.find(x=>x.status==='rejected').reason.message,/already consumed/);
+          }finally{await a.end();await b.end();}
+          const c=new pg.Pool(config);
+          try{
+            await assert.rejects(new TransactionalConsumption(c,'issuer').consume('same'),/already consumed/);
+            await new TransactionalConsumption(c,'issuer').consume('different');
+            console.log('PostgreSQL concurrent consumption and reconnect persistence verified');
+          }finally{await c.end();}
+          JS
+      - name: Genuine issuer order through PostgreSQL
+        env:
+          DACS_DATABASE_URL: postgres://postgres:ci-only@localhost:5432/dacs
+        run: |
+          node live-smoke.mjs --accept
+          node live-smoke.mjs --refuse

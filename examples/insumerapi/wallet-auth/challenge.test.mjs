@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Wallet } from 'ethers';
+import { WalletChallenges, challengeMessage } from './challenge.mjs';
+const setup=()=>{let now=100000;const wallet=Wallet.createRandom(),ctx={wallet:wallet.address,orderId:'order-1',intentHash:'0x'+'ab'.repeat(32)},store=new WalletChallenges({audience:'dacs-lab-test',clock:()=>now});return {wallet,ctx,store,c:store.issue(ctx.wallet,ctx.orderId,ctx.intentHash),advance:()=>now+=60000}};
+test('valid signature and single use',async()=>{const {wallet,ctx,store,c}=setup(),sig=await wallet.signMessage(challengeMessage(c));assert.equal(store.authenticate(c.nonce,sig,ctx).challenge.wallet,wallet.address);assert.throws(()=>store.authenticate(c.nonce,sig,ctx));});
+test('wrong signer',async()=>{const {ctx,store,c}=setup(),sig=await Wallet.createRandom().signMessage(challengeMessage(c));assert.throws(()=>store.authenticate(c.nonce,sig,ctx));});
+test('expired challenge',async()=>{const {wallet,ctx,store,c,advance}=setup(),sig=await wallet.signMessage(challengeMessage(c));advance();assert.throws(()=>store.authenticate(c.nonce,sig,ctx));});
+test('order substitution',async()=>{const {wallet,ctx,store,c}=setup(),sig=await wallet.signMessage(challengeMessage(c));assert.throws(()=>store.authenticate(c.nonce,sig,{...ctx,orderId:'other'}));});
+test('intent substitution',async()=>{const {wallet,ctx,store,c}=setup(),sig=await wallet.signMessage(challengeMessage(c));assert.throws(()=>store.authenticate(c.nonce,sig,{...ctx,intentHash:'0x'+'cd'.repeat(32)}));});
+test('audience tampering',async()=>{const {wallet,ctx,store,c}=setup(),sig=await wallet.signMessage(challengeMessage({...c,audience:'other'}));assert.throws(()=>store.authenticate(c.nonce,sig,ctx));});

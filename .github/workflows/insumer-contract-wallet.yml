@@ -1,0 +1,106 @@
+name: Insumer deployed contract wallet
+on:
+  workflow_dispatch:
+  push:
+    branches: [insumer-wallet-auth-reference]
+    paths: ['.github/workflows/insumer-contract-wallet.yml']
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: examples/insumerapi/wallet-auth
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund ganache@7.9.2 solc@0.8.24 pg@8.16.3
+      - name: Deploy and verify actual contract calls
+        run: |
+          node --input-type=module <<'JS'
+          import ganache from 'ganache';
+          import solc from 'solc';
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          import {BrowserProvider,ContractFactory,Wallet} from 'ethers';
+          import {WalletChallenges,challengeMessage} from './challenge.mjs';
+          import {verifyContractWallet} from './contract-wallet.mjs';
+          import {ContractChallenges} from './contract-challenge.mjs';
+          import {PostgresChallenges,challengeSchema} from './postgres-challenges.mjs';
+          import pg from 'pg';
+          import {generateKeyPairSync,sign,createHash} from 'node:crypto';
+          import {signContractOrder,verifyContractOrder,AttestationConsumption} from './order-evidence.mjs';
+          import {intentHash as hashIntent} from './live-request.mjs';
+          const canonical=x=>Array.isArray(x)?'['+x.map(canonical).join(',')+']':x!==null&&typeof x==='object'?'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonical(x[k])).join(',')+'}':JSON.stringify(x);
+          const ec=generateKeyPairSync('ec',{namedCurve:'prime256v1'}),pq=generateKeyPairSync('ml-dsa-65');
+          const jwks={keys:[{...ec.publicKey.export({format:'jwk'}),kid:'insumer-attest-v2'},{kid:'insumer-attest-pq1',pub:pq.publicKey.export({format:'der',type:'spki'}).subarray(-1952).toString('base64url')}]};
+          function fixture(wallet,now,met){
+            const evaluatedCondition={type:'token_balance',chainId:1,contractAddress:'native',operator:'gte',threshold:'1'};
+            const conditionHash='0x'+createHash('sha256').update(canonical(evaluatedCondition)).digest('hex');
+            const a={id:crypto.randomUUID(),pass:met,results:[{evaluatedCondition,conditionHash,met,blockTimestamp:new Date(now).toISOString()}],attestedAt:new Date(now).toISOString(),expiresAt:new Date(now+120000).toISOString(),passCount:met?1:0,failCount:met?0:1};
+            const payload={iss:'https://api.insumermodel.com',sub:wallet,jti:a.id,pass:met,results:a.results,conditionHash:[conditionHash],iat:Math.floor(now/1000),exp:Math.floor((now+120000)/1000)};
+            const jwt=(alg,kid,key,isPQ)=>{const m=Buffer.from(JSON.stringify({alg,kid})).toString('base64url')+'.'+Buffer.from(JSON.stringify(payload)).toString('base64url');return m+'.'+sign(isPQ?null:'sha256',Buffer.from(m),isPQ?key:{key,dsaEncoding:'ieee-p1363'}).toString('base64url');};
+            const msg='insumer.attestation.v2\n'+canonical({v:2,id:a.id,pass:a.pass,results:a.results,attestedAt:a.attestedAt});
+            return {attestation:a,kid:'insumer-attest-v2',pqKid:'insumer-attest-pq1',jwt:jwt('ES256','insumer-attest-v2',ec.privateKey,false),pqJwt:jwt('ML-DSA-65','insumer-attest-pq1',pq.privateKey,true),sig:sign('sha256',Buffer.from(msg),{key:ec.privateKey,dsaEncoding:'ieee-p1363'}).toString('base64'),pqSig:sign(null,Buffer.from('insumer.attestation.pq1\n'+msg),pq.privateKey).toString('base64')};
+          }
+          const pool=new pg.Pool({connectionString:'postgres://postgres:ci-only@localhost:5432/postgres'});
+          await pool.query(challengeSchema);
+          const chain=ganache.provider({logging:{quiet:true},chain:{chainId:1337}});
+          try {
+            const provider=new BrowserProvider(chain);
+            const deployer=await provider.getSigner();
+            const owner=Wallet.createRandom();
+            const input={language:'Solidity',sources:{'wallet.sol':{content:readFileSync('contract-wallet.sol','utf8')}},settings:{evmVersion:'shanghai',outputSelection:{'*':{'*':['abi','evm.bytecode.object']}}}};
+            const compiled=JSON.parse(solc.compile(JSON.stringify(input)));
+            assert.ok(!compiled.errors?.some(x=>x.severity==='error'));
+            const c=compiled.contracts['wallet.sol'].TestContractWallet;
+            const wallet=await new ContractFactory(c.abi,c.evm.bytecode.object,deployer).deploy(owner.address);
+            const receipt=await wallet.deploymentTransaction().wait();
+            const challenge=new WalletChallenges({audience:'local-erc1271'}).issue(await wallet.getAddress(),'order','0x'+'ab'.repeat(32));
+            const signature=await owner.signMessage(challengeMessage(challenge));
+            const args={provider,challenge,signature,chainId:1337,blockTag:receipt.blockNumber};
+            assert.equal(await verifyContractWallet(args),true);
+            await assert.rejects(verifyContractWallet({...args,signature:await Wallet.createRandom().signMessage(challengeMessage(challenge))}));
+            await assert.rejects(verifyContractWallet({...args,challenge:{...challenge,orderId:'tampered'}}));
+            console.log('Deployed ERC-1271 contract: valid signature accepted; wrong signer and changed order rejected');
+            const store=new PostgresChallenges(pool);
+            const config={audience:'local-erc1271',chainId:1337,store};
+            const first=new ContractChallenges(config),second=new ContractChallenges(config);
+            const address=await wallet.getAddress(),intentHash='0x'+'ab'.repeat(32);
+            const nonce=await first.issue(address,'persistent-order',intentHash);
+            const sig=await owner.signMessage(challengeMessage(nonce));
+            const ctx={provider,blockTag:receipt.blockNumber,wallet:address,orderId:'persistent-order',intentHash};
+            const results=await Promise.allSettled([first.authenticate(nonce.nonce,sig,ctx),second.authenticate(nonce.nonce,sig,ctx)]);
+            assert.equal(results.filter(x=>x.status==='fulfilled').length,1);
+            const proof=results.find(x=>x.status==='fulfilled').value;
+            assert.equal(proof.blockHash,(await provider.getBlock(receipt.blockNumber)).hash);
+            await assert.rejects(new ContractChallenges(config).authenticate(nonce.nonce,sig,ctx));
+            console.log('Persistent contract nonce: concurrent consumption and restart replay rejected');
+            const conditions=[{type:'token_balance',chainId:1,contractAddress:'native',threshold:'1'}];
+            const app=generateKeyPairSync('ed25519'),consumption=new AttestationConsumption();
+            for(const met of [true,false]){
+              const orderId='signed-order-'+met;
+              const ch=await first.issue(address,orderId,hashIntent(conditions));
+              const proof=await second.authenticate(ch.nonce,await owner.signMessage(challengeMessage(ch)),{...ctx,orderId,intentHash:hashIntent(conditions)});
+              const now=Date.now(),issuer=fixture(address,now,met);
+              const args={proof,conditions,issuer,jwks,now,audience:config.audience,orderId,provider,chainId:1337};
+              const envelope=await signContractOrder(args,app.privateKey,consumption);
+              const replay={envelope,issuer,jwks,publicKey:app.publicKey,audience:config.audience,orderId,provider,chainId:1337};
+              assert.equal((await verifyContractOrder(replay)).decision,met?'accept-condition':'refuse-condition');
+              await assert.rejects(verifyContractOrder({...replay,orderId:'wrong'}));
+              await assert.rejects(verifyContractOrder({...replay,chainId:1}));
+              await assert.rejects(signContractOrder(args,app.privateKey,consumption));
+              console.log(JSON.stringify({syntheticIssuer:true,contractOrderReplay:true,met,duplicateRejected:true}));
+            }
+          } finally {await pool.end();await chain.disconnect();}
+          JS
