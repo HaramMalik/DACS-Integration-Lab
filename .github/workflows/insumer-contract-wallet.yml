@@ -76,8 +76,11 @@ jobs:
             const store=new PostgresChallenges(pool);
             const config={audience:'local-erc1271',chainId:1337,store};
             const first=new ContractChallenges(config),second=new ContractChallenges(config);
-            const address=await wallet.getAddress(),intentHash='0x'+'ab'.repeat(32);
-            const nonce=await first.issue(address,'persistent-order',intentHash,provider);
+            const conditions=[{type:'token_balance',chainId:1337,contractAddress:'native',threshold:'1'}];
+            const address=await wallet.getAddress(),intentHash=hashIntent(conditions);
+            const wrongChain=conditions.map(c=>({...c,chainId:1}));
+            await assert.rejects(first.issue(address,'wrong-chain',hashIntent(wrongChain),provider,wrongChain),/condition chain differs/);
+            const nonce=await first.issue(address,'persistent-order',intentHash,provider,conditions);
             const sig=await owner.signMessage(challengeMessage(nonce));
             const ctx={provider,wallet:address,orderId:'persistent-order',intentHash};
             const results=await Promise.allSettled([first.authenticate(nonce.nonce,sig,ctx),second.authenticate(nonce.nonce,sig,ctx)]);
@@ -85,11 +88,11 @@ jobs:
             const proof=results.find(x=>x.status==='fulfilled').value;
             assert.equal(proof.blockHash,(await provider.getBlock(proof.blockTag)).hash);
             assert.ok(proof.blockTag>=proof.challenge.issuanceBlock);
-            const stale=await first.issue(address,'stale-order',intentHash,provider);
+            const stale=await first.issue(address,'stale-order',intentHash,provider,conditions);
             await assert.rejects(first.authenticate(stale.nonce,await owner.signMessage(challengeMessage(stale)),{...ctx,orderId:'stale-order',blockTag:stale.issuanceBlock-1}));
             await assert.rejects(new ContractChallenges(config).authenticate(nonce.nonce,sig,ctx));
             console.log('Persistent contract nonce: concurrent consumption and restart replay rejected');
-            const revoked=await first.issue(address,'revoked-order',intentHash,provider);
+            const revoked=await first.issue(address,'revoked-order',intentHash,provider,conditions);
             const revokedSig=await owner.signMessage(challengeMessage(revoked));
             const replacement=Wallet.createRandom();
             await (await wallet.setOwner(replacement.address)).wait();
@@ -97,11 +100,10 @@ jobs:
             await assert.rejects(first.authenticate(revoked.nonce,revokedSig,{...ctx,orderId:'revoked-order'}),/invalid contract signature/);
             await first.authenticate(revoked.nonce,await replacement.signMessage(challengeMessage(revoked)),{...ctx,orderId:'revoked-order'});
             await (await wallet.setOwner(owner.address)).wait();
-            const conditions=[{type:'token_balance',chainId:1337,contractAddress:'native',threshold:'1'}];
             const app=generateKeyPairSync('ed25519'),consumption=new AttestationConsumption();
             for(const met of [true,false]){
               const orderId='signed-order-'+met;
-              const ch=await first.issue(address,orderId,hashIntent(conditions),provider);
+              const ch=await first.issue(address,orderId,hashIntent(conditions),provider,conditions);
               const proof=await second.authenticate(ch.nonce,await owner.signMessage(challengeMessage(ch)),{...ctx,orderId,intentHash:hashIntent(conditions)});
               const now=Date.now(),issuer=fixture(address,now,met);
               const args={proof,conditions,issuer,jwks,now,audience:config.audience,orderId,provider,chainId:1337};
