@@ -13,6 +13,7 @@ import { WalletChallenges, challengeMessage } from './challenge.mjs';
 import { intentHash, requestEligibility } from './live-request.mjs';
 import {verifyAccountCondition} from './account-proof.mjs';
 import {DurableConsumption} from './durable-consumption.mjs';
+import {quorumHeader} from './quorum-header.mjs';
 import {finalizedHeader} from './finalized-header.mjs';
 const merkle=process.argv.includes('--merkle');
 const expected=process.argv.includes('--accept')?'accept-condition':'refuse-condition';
@@ -77,7 +78,7 @@ if(merkle){
  const deadline=Date.now()+25*60*1000;
  let anchor;
  while(!anchor){
-  try{anchor=await finalizedHeader(result.blockNumber);}
+  try{anchor=process.env.DACS_ETH_RPC_QUORUM?await quorumHeader(result.blockNumber,process.env.DACS_ETH_RPC_QUORUM.split(',')):await finalizedHeader(result.blockNumber);}
   catch(e){if(e.message!=='attested block not finalized'||Date.now()>deadline)throw e;await new Promise(r=>setTimeout(r,30000));}
  }
  const checked=verifyAccountCondition({wallet:wallet.address,result,...anchor});
