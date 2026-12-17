@@ -1,8 +1,10 @@
 import {createInterface} from 'node:readline';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {discoverAgents} from './directory.mjs';
 const version='2025-11-25';
 const tools=[
+{name:'dacs_discover_agents',description:'Read candidates from operator-configured DACS directory; not verified identity or authorization',inputSchema:{type:'object',additionalProperties:false}},
 {name:'dacs_get_capabilities',description:'Report prototype capabilities and limitations',inputSchema:{type:'object',additionalProperties:false}},
 {name:'dacs_verify_reference_fixture',description:'Replay pinned local legacy DACS fixture; not arbitrary bundle verification or live conformance',inputSchema:{type:'object',additionalProperties:false}}
 ];
@@ -24,8 +26,8 @@ for await(const line of createInterface({input:process.stdin,crlfDelay:Infinity}
  if(!tools.some(t=>t.name===name)||!args||typeof args!=='object'||Array.isArray(args)||Object.keys(args).length){fail(-32602,'Invalid tool or arguments');continue}
  let result;
  try{
- result=name==='dacs_get_capabilities'?{scope:'offline prototype',live:false,arbitraryBundleVerification:false,discovery:false,payments:false,protocolVersion:version}:{
+ result=name==='dacs_discover_agents'?await discoverAgents():name==='dacs_get_capabilities'?{scope:'offline prototype',live:false,arbitraryBundleVerification:false,discoveryConfigured:Boolean(process.env.DACS_DIRECTORY_ORIGIN),payments:false,protocolVersion:version}:{
  scope:'pinned legacy fixture only',live:false,output:execFileSync(process.execPath,[fileURLToPath(new URL('../lifecycle.mjs',import.meta.url))],{encoding:'utf8',timeout:10000,maxBuffer:65536})};
  ok({content:[{type:'text',text:JSON.stringify(result)}],isError:false});
- }catch{ok({content:[{type:'text',text:'Reference replay failed'}],isError:true})}
+ }catch{ok({content:[{type:'text',text:'Tool unavailable or verification failed'}],isError:true})}
 }
