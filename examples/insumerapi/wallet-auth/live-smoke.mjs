@@ -10,7 +10,7 @@ import { intentHash, requestEligibility } from './live-request.mjs';
 const wallet=Wallet.createRandom();
 const expected=process.argv.includes('--accept')?'accept-condition':'refuse-condition';
 const store=new WalletChallenges({audience:'dacs-lab-live-reference'});
-const conditions=[{type:'token_balance',chainId:1,contractAddress:'native',threshold:expected==='accept-condition'?'0':'1'}];
+const conditions=[{type:'token_balance',chainId:1,contractAddress:'native',threshold:'1',...(expected==='accept-condition'?{operator:'lt'}:{})}];
 const orderId='live-smoke-'+crypto.randomUUID();
 const c=store.issue(wallet.address,orderId,intentHash(conditions));
 const r=await requestEligibility({store,nonce:c.nonce,signature:await wallet.signMessage(challengeMessage(c)),wallet:wallet.address,orderId,conditions});
