@@ -37,3 +37,7 @@ Verified source: [c04e474](https://github.com/HaramMalik/DACS-Integration-Lab/tr
 - Historical replay is distinct from live authorization. Finality confirmation is callable; continuous production monitoring is outside this evidence.
 
 This is reproducible lab evidence, not certification or production approval.
+
+
+### Finishing verification
+Source commit `8e76bdf22de80df22965ce347bdbfa8597e8eecd`: corrected numbered-block comment; delayed finality regression (initial refusal, later confirmation); continuous synthetic issuer transport, signed refusal, historical replay and durable PostgreSQL duplicate rejection. Both push workflows passed: [contract and Merkle](https://github.com/HaramMalik/DACS-Integration-Lab/actions/runs/50163106217) and [DACS regression](https://github.com/HaramMalik/DACS-Integration-Lab/actions/runs/50163106088). Finality transition is simulated; no genuine mainnet contract-wallet issuer execution is claimed.
