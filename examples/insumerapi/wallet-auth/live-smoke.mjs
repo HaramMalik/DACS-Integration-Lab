@@ -31,6 +31,12 @@ assert.throws(()=>verifySubject({...d,jwt:d.jwt.slice(0,d.jwt.lastIndexOf('.')+1
 assert.throws(()=>verifySubject({...d,pqJwt:d.pqJwt.slice(0,d.pqJwt.lastIndexOf('.')+1)+'AA'},wallet.address,jwks,now));
 assert.throws(()=>verifySubject(d,wallet.address,jwks,Date.parse(d.attestation.expiresAt)));
 const policy=evaluate(d,wallet.address,conditions,jwks,now);
+const issued=Date.parse(d.attestation.attestedAt);
+assert.doesNotThrow(()=>verifySubject(d,wallet.address,jwks,issued-59000));
+assert.throws(()=>verifySubject(d,wallet.address,jwks,issued-61000));
+const blockTime=Date.parse(d.attestation.results[0].blockTimestamp);
+assert.doesNotThrow(()=>evaluate(d,wallet.address,conditions,jwks,blockTime+179999));
+assert.throws(()=>evaluate(d,wallet.address,conditions,jwks,blockTime+180001));
 assert.equal(policy.decision,expected);
 assert.throws(()=>evaluate(d,wallet.address,[expected==='accept-condition'?{...conditions[0],expect:'contract'}:{...conditions[0],threshold:'2'}],jwks,now));
 assert.throws(()=>evaluate(d,wallet.address,conditions,jwks,Date.parse(d.attestation.results[0].blockTimestamp)+180001));
