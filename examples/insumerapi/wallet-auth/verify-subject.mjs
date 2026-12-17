@@ -29,6 +29,6 @@ export function verifySubject(d,wallet,jwks,now=Date.now()){
  assert.ok(Number.isSafeInteger(p.iat)&&Number.isSafeInteger(p.exp)&&p.exp>p.iat);
  assert.equal(p.iat,Math.floor(Date.parse(a.attestedAt)/1000));
  assert.equal(p.exp,Math.floor(Date.parse(a.expiresAt)/1000));
- assert.ok(Math.floor(now/1000)>=p.iat&&Math.floor(now/1000)<p.exp);
+ assert.ok(Math.floor(now/1000)+60>=p.iat&&Math.floor(now/1000)<p.exp);
  return {subject:getAddress(p.sub),attestationId:p.jti,subjectVerified:true};
 }
