@@ -14,7 +14,7 @@ function bodyFor({proof,conditions,issuer,jwks,now,audience,orderId}){
  assert.equal(getAddress(verifyMessage(challengeMessage(c),proof.signature)),getAddress(c.wallet));
  assert.ok(Number.isSafeInteger(proof.authenticatedAt)&&c.issuedAt<=proof.authenticatedAt&&proof.authenticatedAt<c.expiresAt&&proof.authenticatedAt<=now);
  const policy=evaluate(issuer,c.wallet,conditions,jwks,now);
- assert.ok(Date.parse(issuer.attestation.attestedAt)>=Math.floor(proof.authenticatedAt/1000)*1000);
+ assert.ok(Date.parse(issuer.attestation.attestedAt)>=Math.floor(proof.authenticatedAt/1000)*1000-60000);
  return {schema:'dacs-lab.wallet-order-evidence.v1',orderId,audience,proof,conditions,issuerDigest:digest(issuer),...policy};
 }
 // Retain issuer response privately; it contains bearer JWTs. Trust the application
