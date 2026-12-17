@@ -17,7 +17,6 @@ Tested source: `246fa7cc21c26f8c049448161ff88838892048b1`.
 - Actual log records `contractOrderReplay:true` and `duplicateRejected:true` for both met=true and met=false. Ganache used its JavaScript fallback after a native module warning; tests passed.
 
 ## Remaining production gates
-- Contract-order tests use synthetic issuer keys and a local EVM, not genuine Insumer contract-wallet attestations. Historical RPC trust and finality are external; the local chain ID differs from the Ethereum eligibility condition. Contract-order attestation consumption in this combined test is in-memory, while PostgreSQL nonce consumption and genuine EOA transactional consumption are tested separately.
 - Historical Merkle replay trusts the retained header; independent header authentication is not established by replay alone.
 - Production deployment requires team approval, durable nonce and order persistence, transactional recovery, managed trust roots, secret management, and operational review.
 - No paid API access, production deployment, certification, or formal partnership is claimed.
