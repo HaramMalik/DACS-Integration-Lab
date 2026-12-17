@@ -1,3 +1,7 @@
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {retainEvidence,replayEvidence} from './evidence-store.mjs';
 import {generateKeyPairSync} from 'node:crypto';
 import {signOrder,verifyOrder} from './order-evidence.mjs';
 import {evaluate} from './policy.mjs';
@@ -38,4 +42,11 @@ assert.equal(verifyOrder(replayArgs).decision,policy.decision);
 assert.throws(()=>verifyOrder({...replayArgs,orderId:'other-order'}));
 assert.throws(()=>verifyOrder({...replayArgs,envelope:{...envelope,body:{...envelope.body,decision:'tampered'}}}));
 assert.throws(()=>verifyOrder({...replayArgs,issuer:{...d,jwt:'tampered'}}));
-console.log(JSON.stringify({wallet:subject.subject,attestationId:subject.attestationId,reportedPass:d.attestation.pass,subjectVerified:true,negativeCases:4,decision:policy.decision,policyNegativeCases:2,orderReplayVerified:true,orderNegativeCases:3,note:'Pinned issuer keys; no authorization or bearer artifacts published'}));
+const dir=mkdtempSync(join(tmpdir(),'dacs-evidence-'));
+try {
+ const path=join(dir,'order.json');
+ retainEvidence(path,{envelope,issuer:d,jwks});
+ assert.equal(replayEvidence(path,{publicKey,audience,orderId,trustedJwks:jwks}).decision,policy.decision);
+ assert.throws(()=>retainEvidence(path,{envelope,issuer:d,jwks}));
+} finally {rmSync(dir,{recursive:true,force:true});}
+console.log(JSON.stringify({wallet:subject.subject,attestationId:subject.attestationId,reportedPass:d.attestation.pass,subjectVerified:true,negativeCases:4,decision:policy.decision,policyNegativeCases:2,orderReplayVerified:true,privateStorageReplayVerified:true,orderNegativeCases:3,note:'Pinned issuer keys; no authorization or bearer artifacts published'}));
