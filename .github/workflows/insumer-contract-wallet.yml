@@ -89,6 +89,14 @@ jobs:
             await assert.rejects(first.authenticate(stale.nonce,await owner.signMessage(challengeMessage(stale)),{...ctx,orderId:'stale-order',blockTag:stale.issuanceBlock-1}));
             await assert.rejects(new ContractChallenges(config).authenticate(nonce.nonce,sig,ctx));
             console.log('Persistent contract nonce: concurrent consumption and restart replay rejected');
+            const revoked=await first.issue(address,'revoked-order',intentHash,provider);
+            const revokedSig=await owner.signMessage(challengeMessage(revoked));
+            const replacement=Wallet.createRandom();
+            await (await wallet.setOwner(replacement.address)).wait();
+            assert.equal(await verifyContractWallet({provider,challenge:revoked,signature:revokedSig,chainId:1337,blockTag:revoked.issuanceBlock}),true);
+            await assert.rejects(first.authenticate(revoked.nonce,revokedSig,{...ctx,orderId:'revoked-order'}),/invalid contract signature/);
+            await first.authenticate(revoked.nonce,await replacement.signMessage(challengeMessage(revoked)),{...ctx,orderId:'revoked-order'});
+            await (await wallet.setOwner(owner.address)).wait();
             const conditions=[{type:'token_balance',chainId:1,contractAddress:'native',threshold:'1'}];
             const app=generateKeyPairSync('ed25519'),consumption=new AttestationConsumption();
             for(const met of [true,false]){
