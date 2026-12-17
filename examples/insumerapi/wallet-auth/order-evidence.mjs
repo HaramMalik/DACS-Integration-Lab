@@ -50,3 +50,35 @@ export async function signOrderTransactional(args,privateKey,consumption){
  await consumption.consume(body.attestationId);
  return envelope;
 }
+
+ // Contract evidence uses a separate schema and explicit historical RPC trust.
+ async function contractBody({proof,conditions,issuer,jwks,now,audience,orderId,provider,chainId}){
+  const c=proof.challenge;
+  assert.equal(c.schema,'dacs-lab.contract-challenge.v1');
+  assert.equal(c.audience,audience+':chain:'+chainId);
+  assert.equal(proof.chainId,chainId);
+  assert.equal(c.orderId,orderId);
+  assert.equal(c.intentHash,intentHash(conditions));
+  assert.ok(Number.isSafeInteger(proof.authenticatedAt)&&c.issuedAt<=proof.authenticatedAt&&proof.authenticatedAt<c.expiresAt&&proof.authenticatedAt<=now);
+  const {verifyContractWallet}=await import('./contract-wallet.mjs');
+  const block=await provider.getBlock(proof.blockTag);
+  assert.ok(block&&block.hash===proof.blockHash,'historical block mismatch');
+  assert.ok(block.timestamp*1000<=proof.authenticatedAt,'future authentication block');
+  await verifyContractWallet({provider,challenge:c,signature:proof.signature,chainId,blockTag:proof.blockTag});
+  const policy=evaluate(issuer,c.wallet,conditions,jwks,now);
+  assert.ok(Date.parse(issuer.attestation.attestedAt)>=Math.floor(proof.authenticatedAt/1000)*1000-60000);
+  return {schema:'dacs-lab.contract-order-evidence.v1',orderId,audience,proof,conditions,issuerDigest:digest(issuer),...policy};
+ }
+ export async function signContractOrder(args,privateKey,consumption){
+  const body=await contractBody(args);
+  const envelope={body,signature:sign(null,message(body),privateKey).toString('base64')};
+  await consumption.consume(body.attestationId);
+  return envelope;
+ }
+ export async function verifyContractOrder({envelope,issuer,jwks,publicKey,audience,orderId,provider,chainId}){
+  const b=envelope.body;
+  assert.ok(verify(null,message(b),publicKey,Buffer.from(envelope.signature,'base64')));
+  const expected=await contractBody({proof:b.proof,conditions:b.conditions,issuer,jwks,now:b.evaluatedAt,audience,orderId,provider,chainId});
+  assert.equal(canonical(b),canonical(expected));
+  return {decision:b.decision,historical:true,orderId:b.orderId};
+ }
