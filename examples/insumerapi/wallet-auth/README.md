@@ -51,14 +51,16 @@ These are lab-defined acceptance criteria, not issuer certification.
 
 Set DACS_PRIVATE_EVIDENCE_FILE to a new file in a private directory outside the repository and DACS_APP_SIGNING_KEY_FILE to a protected Ed25519 PEM private key. Retain the application public key and trusted issuer key snapshot independently. evidence-store.mjs exposes replayEvidence for offline historical verification. Each record includes the full key-binding document and saved Base RPC evidence, verified again during replay. Saved RPC evidence is not a fresh chain query. Files are exclusively created with mode 0600. CI verified configured retention survives producer exit, then deletes private evidence and keys. Raw bearer JWTs are not published. Historical replay is not current authorization.
 
+## Current review branch
+
+The earlier pinned live EOA evidence above remains historical. The corrective branch adds deployed ERC-1271 validation at a fresh numbered block, an issuance-height lower bound, canonical block-hash retention, later finality confirmation, and condition-chain binding. PostgreSQL-backed contract challenge consumption rejects concurrent nonce reuse and restart replay. Contract order replay is historical, not current authorization.
+
+Native balance Merkle verification compares wei against whole ETH thresholds scaled by 10^18. Absent-account proofs accept zero or canonical empty hashes. Proof verification relies on trusted finalized headers; provider agreement is not a light client.
+
+Review commit: 2b1afbe4ba6e6bc86b4df5cfb383ce7b4f9c36f8
+- Contract wallet CI: https://github.com/HaramMalik/DACS-Integration-Lab/actions/runs/50160504500
+- Regression CI: https://github.com/HaramMalik/DACS-Integration-Lab/actions/runs/50160504628
+
 ## Limits
 
-Production deployment, long-term operational retention, durable atomic nonce consumption, encrypted storage, issuer key rotation and operational access controls are outside this reference. Issuer signatures are verified against pinned keys; this example does not independently re-query chain state. No certification, formal partnership or commercial adoption is claimed.
-
-## Review hardening (verified at 6973e88)
-The live policy allows 60 seconds of issuer/verifier clock skew on issuance, block freshness and authentication comparison, while keeping expiry strict and the signed issuance window unchanged. The nominal freshness limit remains 120 seconds (180 seconds including tolerance). Intent hashing sorts object keys recursively. EIP-191 recovery supports EOAs only; ERC-1271 contract-wallet validation is not implemented. A shared in-memory attestation consumption store rejects duplicate IDs at order signing; production requires durable atomic consumption across processes. Historical replay does not consume IDs. Merkle state-proof verification is not yet implemented.
-
-Hardening evidence: https://github.com/HaramMalik/DACS-Integration-Lab/tree/6973e882347bb3a33d036e412c6ce46544693d05/examples/insumerapi/wallet-auth
-Integration CI: https://github.com/HaramMalik/DACS-Integration-Lab/actions/runs/50131497726
-Regression CI: https://github.com/HaramMalik/DACS-Integration-Lab/actions/runs/50131497903
-Live acceptance ATST-3178AD46E2A25BBB; live refusal ATST-8B0BF57A11C0E2F5. The optional Merkle proof extension requires a trusted finalized Ethereum header, account inclusion/absence proof validation and private handling of raw balance data; it is not claimed by this release.
+The contract-wallet CI uses an isolated EVM and synthetic issuer, not live Ethereum or live InsumerAPI contract-wallet acceptance. The combined contract-order fixture still uses in-memory attestation consumption. Automated production finality monitoring, encrypted retention, issuer key rotation and operational access controls remain outside the verified scope. No certification, formal partnership or commercial adoption is claimed.
