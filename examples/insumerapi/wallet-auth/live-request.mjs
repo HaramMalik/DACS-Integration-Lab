@@ -6,10 +6,15 @@ export function intentHash(conditions) {
 }
 // Transport only: returned issuer data is untrusted until signature, subject,
 // condition and freshness verification. Never log or publish bearer JWTs.
-export async function requestEligibility({store,nonce,signature,wallet,orderId,conditions,merkle=false,transport=fetch}) {
+export async function requestEligibility({store,nonce,signature,wallet,orderId,conditions,merkle=false,transport=fetch,provider}) {
   const snapshot=structuredClone(conditions);
   if (!Array.isArray(snapshot)||snapshot.length!==1) throw new Error('reference requires one condition');
-  const proof=store.authenticate(nonce,signature,{wallet,orderId,intentHash:intentHash(snapshot)});
+  if(provider){
+    const c=snapshot[0];
+    if(c.type!=='token_balance'||c.chainId!==1||c.contractAddress!=='native'||c.threshold!=='1') throw new Error('contract live reference requires Ethereum native balance threshold 1');
+  }
+  const proof=await store.authenticate(nonce,signature,{wallet,orderId,intentHash:intentHash(snapshot),...(provider?{provider}:{})});
+  if(proof.challenge.schema==='dacs-lab.contract-challenge.v1'&&(!provider||proof.chainId!==snapshot[0].chainId)) throw new Error('contract authentication chain mismatch');
   const request={wallet:getAddress(proof.challenge.wallet),conditions:snapshot,format:'jwt',...(merkle?{proof:'merkle'}:{})};
   const response=await transport('https://api.insumermodel.com/mcp',{
     method:'POST',redirect:'error',signal:AbortSignal.timeout(20000),
