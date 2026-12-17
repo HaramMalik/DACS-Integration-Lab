@@ -11,13 +11,16 @@ import assert from 'node:assert/strict';
 import { Wallet } from 'ethers';
 import { WalletChallenges, challengeMessage } from './challenge.mjs';
 import { intentHash, requestEligibility } from './live-request.mjs';
+import {verifyAccountCondition} from './account-proof.mjs';
+import {finalizedHeader} from './finalized-header.mjs';
+const merkle=process.argv.includes('--merkle');
 const expected=process.argv.includes('--accept')?'accept-condition':'refuse-condition';
 const wallet=Wallet.createRandom();
 const store=new WalletChallenges({audience:'dacs-lab-live-reference'});
 const conditions=[expected==='accept-condition'?{type:'account_code',chainId:1,expect:'none'}:{type:'token_balance',chainId:1,contractAddress:'native',threshold:'1'}];
 const orderId='live-smoke-'+crypto.randomUUID();
 const c=store.issue(wallet.address,orderId,intentHash(conditions));
-const r=await requestEligibility({store,nonce:c.nonce,signature:await wallet.signMessage(challengeMessage(c)),wallet:wallet.address,orderId,conditions});
+const r=await requestEligibility({store,nonce:c.nonce,signature:await wallet.signMessage(challengeMessage(c)),wallet:wallet.address,orderId,conditions,merkle});
 let data=r.issuerResult.structuredContent;
 if(!data){const entry=r.issuerResult.content?.find(x=>x.type==='text');assert.ok(entry,'missing issuer content');data=JSON.parse(entry.text);}
 const d=data.data??data;
@@ -66,5 +69,23 @@ try {
 if(permanent){
  retainEvidence(permanent,{envelope,issuer:d,jwks});
  assert.equal(replayEvidence(permanent,{publicKey,audience,orderId,trustedJwks:jwks}).decision,policy.decision);
+}
+if(merkle){
+ const result=d.attestation.results[0];
+ // Historical proof verification happens after execution-time policy checks.
+ const deadline=Date.now()+25*60*1000;
+ let anchor;
+ while(!anchor){
+  try{anchor=await finalizedHeader(result.blockNumber);}
+  catch(e){if(e.message!=='attested block not finalized'||Date.now()>deadline)throw e;await new Promise(r=>setTimeout(r,30000));}
+ }
+ const checked=verifyAccountCondition({wallet:wallet.address,result,...anchor});
+ assert.equal(checked.met,d.attestation.pass);
+ assert.throws(()=>verifyAccountCondition({wallet:wallet.address,result,...anchor,header:{...anchor.header,stateRoot:'0x'+'ff'.repeat(32)}}));
+ if(permanent){
+  const {writeFileSync}=await import('node:fs');
+  writeFileSync(permanent+'.anchor.json',JSON.stringify(anchor),{mode:0o600,flag:'wx'});
+ }
+ console.log(JSON.stringify({merkleVerified:true,absence:checked.absent,met:checked.met,wrongRootRejected:true}));
 }
 console.log(JSON.stringify({wallet:subject.subject,attestationId:subject.attestationId,reportedPass:d.attestation.pass,subjectVerified:true,negativeCases:4,decision:policy.decision,policyNegativeCases:2,orderReplayVerified:true,privateStorageReplayVerified:true,orderNegativeCases:3,note:'Pinned issuer keys; no authorization or bearer artifacts published'}));
