@@ -3,7 +3,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {retainEvidence,replayEvidence} from './evidence-store.mjs';
 import {createPrivateKey,createPublicKey,generateKeyPairSync} from 'node:crypto';
-import {signOrder,verifyOrder,AttestationConsumption} from './order-evidence.mjs';
+import {signOrder,signOrderTransactional,verifyOrder,AttestationConsumption} from './order-evidence.mjs';
 import {evaluate} from './policy.mjs';
 import {readFileSync} from 'node:fs';
 import {verifySubject} from './verify-subject.mjs';
@@ -51,11 +51,14 @@ const privateKey=permanent?createPrivateKey(readFileSync(process.env.DACS_APP_SI
 const publicKey=createPublicKey(privateKey);
 const audience='dacs-lab-live-reference';
 const consumption=process.env.DACS_CONSUMPTION_DIR?new DurableConsumption(process.env.DACS_CONSUMPTION_DIR):new AttestationConsumption();
-const envelope=signOrder({proof:r.proof,conditions,issuer:d,jwks,now,audience,orderId},privateKey,consumption);
+let pool;
+let transactional;
+if(process.env.DACS_DATABASE_URL){const {default:pg}=await import('pg');const {TransactionalConsumption,consumptionSchema}=await import('./transactional-consumption.mjs');pool=new pg.Pool({connectionString:process.env.DACS_DATABASE_URL});await pool.query(consumptionSchema);transactional=new TransactionalConsumption(pool,'insumer-attest-v2');}
+const envelope=transactional?await signOrderTransactional({proof:r.proof,conditions,issuer:d,jwks,now,audience,orderId},privateKey,transactional):signOrder({proof:r.proof,conditions,issuer:d,jwks,now,audience,orderId},privateKey,consumption);
 const otherOrder=orderId+'-other';
 const otherChallenge=store.issue(wallet.address,otherOrder,intentHash(conditions));
 const otherProof=store.authenticate(otherChallenge.nonce,await wallet.signMessage(challengeMessage(otherChallenge)),{wallet:wallet.address,orderId:otherOrder,intentHash:intentHash(conditions)});
-assert.throws(()=>signOrder({proof:otherProof,conditions,issuer:d,jwks,now:Date.now(),audience,orderId:otherOrder},privateKey,consumption),/attestation already consumed/);
+if(transactional){try{await assert.rejects(signOrderTransactional({proof:otherProof,conditions,issuer:d,jwks,now:Date.now(),audience,orderId:otherOrder},privateKey,transactional),/attestation already consumed/);console.log('Live PostgreSQL order consumption verified');}finally{await pool.end();}}else assert.throws(()=>signOrder({proof:otherProof,conditions,issuer:d,jwks,now:Date.now(),audience,orderId:otherOrder},privateKey,consumption),/attestation already consumed/);
 const replayArgs={envelope,issuer:d,jwks,publicKey,audience,orderId};
 assert.equal(verifyOrder(replayArgs).decision,policy.decision);
 assert.throws(()=>verifyOrder({...replayArgs,orderId:'other-order'}));
