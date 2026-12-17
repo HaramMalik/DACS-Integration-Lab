@@ -57,10 +57,10 @@ The earlier pinned live EOA evidence above remains historical. The corrective br
 
 Native balance Merkle verification compares wei against whole ETH thresholds scaled by 10^18. Absent-account proofs accept zero or canonical empty hashes. Proof verification relies on trusted finalized headers; provider agreement is not a light client.
 
-Review commit: 2b1afbe4ba6e6bc86b4df5cfb383ce7b4f9c36f8
-- Contract wallet CI: https://github.com/HaramMalik/DACS-Integration-Lab/actions/runs/50160504500
-- Regression CI: https://github.com/HaramMalik/DACS-Integration-Lab/actions/runs/50160504628
+Review commit: c04e474593081339a4a870617ddaf0223f318800
+- Contract wallet CI: https://github.com/HaramMalik/DACS-Integration-Lab/actions/runs/50161385445
+- Regression CI: https://github.com/HaramMalik/DACS-Integration-Lab/actions/runs/50161385423
 
 ## Limits
 
-The contract-wallet CI uses an isolated EVM and synthetic issuer, not live Ethereum or live InsumerAPI contract-wallet acceptance. The combined contract-order fixture still uses in-memory attestation consumption. Automated production finality monitoring, encrypted retention, issuer key rotation and operational access controls remain outside the verified scope. No certification, formal partnership or commercial adoption is claimed.
+The contract-wallet CI uses an isolated EVM and synthetic issuer, not live Ethereum or live InsumerAPI contract-wallet acceptance. The combined contract-order fixture uses PostgreSQL transactional attestation consumption, including duplicate rejection across store instances. The native ETH request transport is exercised with a synthetic issuer; a genuine live contract-wallet run is not claimed. Automated production finality monitoring, encrypted retention, issuer key rotation and operational access controls remain outside the verified scope. No certification, formal partnership or commercial adoption is claimed.
