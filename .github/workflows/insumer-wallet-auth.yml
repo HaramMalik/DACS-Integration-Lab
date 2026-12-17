@@ -25,4 +25,17 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/insumer-wallet-auth-reference'
         run: |
           node live-smoke.mjs
-          node live-smoke.mjs --accept
+  acceptance-probe:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+    defaults:
+      run:
+        working-directory: examples/insumerapi/wallet-auth
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Experimental acceptance probe (unresolved; required for full validation)
+        run: node live-smoke.mjs --accept
