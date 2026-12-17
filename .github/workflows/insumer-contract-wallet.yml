@@ -25,6 +25,8 @@ jobs:
         with:
           node-version: '24'
       - run: npm install --no-save --ignore-scripts --no-audit --no-fund ganache@7.9.2 solc@0.8.24 pg@8.16.3
+      - name: Verify Merkle threshold and absent-account regressions
+        run: node --test account-proof-regression.test.mjs
       - name: Deploy and verify actual contract calls
         run: |
           node --input-type=module <<'JS'
