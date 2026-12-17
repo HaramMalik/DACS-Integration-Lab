@@ -9,6 +9,13 @@ permissions:
 jobs:
   contract:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     defaults:
       run:
         working-directory: examples/insumerapi/wallet-auth
@@ -17,7 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: npm install --no-save --ignore-scripts --no-audit --no-fund ganache@7.9.2 solc@0.8.24
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund ganache@7.9.2 solc@0.8.24 pg@8.16.3
       - name: Deploy and verify actual contract calls
         run: |
           node --input-type=module <<'JS'
@@ -28,6 +35,11 @@ jobs:
           import {BrowserProvider,ContractFactory,Wallet} from 'ethers';
           import {WalletChallenges,challengeMessage} from './challenge.mjs';
           import {verifyContractWallet} from './contract-wallet.mjs';
+          import {ContractChallenges} from './contract-challenge.mjs';
+          import {PostgresChallenges,challengeSchema} from './postgres-challenges.mjs';
+          import pg from 'pg';
+          const pool=new pg.Pool({connectionString:'postgres://postgres:ci-only@localhost:5432/postgres'});
+          await pool.query(challengeSchema);
           const chain=ganache.provider({logging:{quiet:true},chain:{chainId:1337}});
           try {
             const provider=new BrowserProvider(chain);
@@ -46,5 +58,18 @@ jobs:
             await assert.rejects(verifyContractWallet({...args,signature:await Wallet.createRandom().signMessage(challengeMessage(challenge))}));
             await assert.rejects(verifyContractWallet({...args,challenge:{...challenge,orderId:'tampered'}}));
             console.log('Deployed ERC-1271 contract: valid signature accepted; wrong signer and changed order rejected');
-          } finally {await chain.disconnect();}
+            const store=new PostgresChallenges(pool);
+            const config={audience:'local-erc1271',chainId:1337,store};
+            const first=new ContractChallenges(config),second=new ContractChallenges(config);
+            const address=await wallet.getAddress(),intentHash='0x'+'ab'.repeat(32);
+            const nonce=await first.issue(address,'persistent-order',intentHash);
+            const sig=await owner.signMessage(challengeMessage(nonce));
+            const ctx={provider,blockTag:receipt.blockNumber,wallet:address,orderId:'persistent-order',intentHash};
+            const results=await Promise.allSettled([first.authenticate(nonce.nonce,sig,ctx),second.authenticate(nonce.nonce,sig,ctx)]);
+            assert.equal(results.filter(x=>x.status==='fulfilled').length,1);
+            const proof=results.find(x=>x.status==='fulfilled').value;
+            assert.equal(proof.blockHash,(await provider.getBlock(receipt.blockNumber)).hash);
+            await assert.rejects(new ContractChallenges(config).authenticate(nonce.nonce,sig,ctx));
+            console.log('Persistent contract nonce: concurrent consumption and restart replay rejected');
+          } finally {await pool.end();await chain.disconnect();}
           JS
