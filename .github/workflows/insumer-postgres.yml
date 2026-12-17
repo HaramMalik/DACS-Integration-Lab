@@ -48,3 +48,9 @@ jobs:
             console.log('PostgreSQL concurrent consumption and reconnect persistence verified');
           }finally{await c.end();}
           JS
+      - name: Genuine issuer order through PostgreSQL
+        env:
+          DACS_DATABASE_URL: postgres://postgres:ci-only@localhost:5432/dacs
+        run: |
+          node live-smoke.mjs --accept
+          node live-smoke.mjs --refuse
