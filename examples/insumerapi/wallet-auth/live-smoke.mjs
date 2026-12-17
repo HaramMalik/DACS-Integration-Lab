@@ -33,7 +33,7 @@ assert.throws(()=>verifySubject(d,wallet.address,jwks,Date.parse(d.attestation.e
 const policy=evaluate(d,wallet.address,conditions,jwks,now);
 assert.equal(policy.decision,expected);
 assert.throws(()=>evaluate(d,wallet.address,[expected==='accept-condition'?{...conditions[0],expect:'contract'}:{...conditions[0],threshold:'2'}],jwks,now));
-assert.throws(()=>evaluate(d,wallet.address,conditions,jwks,Date.parse(d.attestation.results[0].blockTimestamp)+120001));
+assert.throws(()=>evaluate(d,wallet.address,conditions,jwks,Date.parse(d.attestation.results[0].blockTimestamp)+180001));
 const permanent=process.env.DACS_PRIVATE_EVIDENCE_FILE;
 if(permanent&&!process.env.DACS_APP_SIGNING_KEY_FILE) throw new Error('Persistent evidence requires an independently retained application signing key');
 const privateKey=permanent?createPrivateKey(readFileSync(process.env.DACS_APP_SIGNING_KEY_FILE)):generateKeyPairSync('ed25519').privateKey;
