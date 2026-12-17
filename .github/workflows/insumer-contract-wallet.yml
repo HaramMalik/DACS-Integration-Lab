@@ -2,8 +2,8 @@ name: Insumer deployed contract wallet
 on:
   workflow_dispatch:
   push:
-    branches: [insumer-wallet-auth-reference]
-    paths: ['.github/workflows/insumer-contract-wallet.yml']
+    branches: [insumer-wallet-auth-reference, insumer-erc1271-freshness-review]
+    paths: ['.github/workflows/insumer-contract-wallet.yml', 'examples/insumerapi/wallet-auth/**']
 permissions:
   contents: read
 jobs:
@@ -77,20 +77,23 @@ jobs:
             const config={audience:'local-erc1271',chainId:1337,store};
             const first=new ContractChallenges(config),second=new ContractChallenges(config);
             const address=await wallet.getAddress(),intentHash='0x'+'ab'.repeat(32);
-            const nonce=await first.issue(address,'persistent-order',intentHash);
+            const nonce=await first.issue(address,'persistent-order',intentHash,provider);
             const sig=await owner.signMessage(challengeMessage(nonce));
-            const ctx={provider,blockTag:receipt.blockNumber,wallet:address,orderId:'persistent-order',intentHash};
+            const ctx={provider,wallet:address,orderId:'persistent-order',intentHash};
             const results=await Promise.allSettled([first.authenticate(nonce.nonce,sig,ctx),second.authenticate(nonce.nonce,sig,ctx)]);
             assert.equal(results.filter(x=>x.status==='fulfilled').length,1);
             const proof=results.find(x=>x.status==='fulfilled').value;
-            assert.equal(proof.blockHash,(await provider.getBlock(receipt.blockNumber)).hash);
+            assert.equal(proof.blockHash,(await provider.getBlock(proof.blockTag)).hash);
+            assert.ok(proof.blockTag>=proof.challenge.issuanceBlock);
+            const stale=await first.issue(address,'stale-order',intentHash,provider);
+            await assert.rejects(first.authenticate(stale.nonce,await owner.signMessage(challengeMessage(stale)),{...ctx,orderId:'stale-order',blockTag:stale.issuanceBlock-1}));
             await assert.rejects(new ContractChallenges(config).authenticate(nonce.nonce,sig,ctx));
             console.log('Persistent contract nonce: concurrent consumption and restart replay rejected');
             const conditions=[{type:'token_balance',chainId:1,contractAddress:'native',threshold:'1'}];
             const app=generateKeyPairSync('ed25519'),consumption=new AttestationConsumption();
             for(const met of [true,false]){
               const orderId='signed-order-'+met;
-              const ch=await first.issue(address,orderId,hashIntent(conditions));
+              const ch=await first.issue(address,orderId,hashIntent(conditions),provider);
               const proof=await second.authenticate(ch.nonce,await owner.signMessage(challengeMessage(ch)),{...ctx,orderId,intentHash:hashIntent(conditions)});
               const now=Date.now(),issuer=fixture(address,now,met);
               const args={proof,conditions,issuer,jwks,now,audience:config.audience,orderId,provider,chainId:1337};
