@@ -1,0 +1,23 @@
+name: Insumer funded account proof
+on:
+  workflow_dispatch:
+  push:
+    branches: [insumer-wallet-auth-reference]
+    paths: ['.github/workflows/insumer-funded-proof.yml']
+permissions:
+  contents: read
+jobs:
+  inclusion:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/insumerapi/wallet-auth
+    env:
+      DACS_ETH_RPC_QUORUM: https://ethereum-rpc.publicnode.com,https://eth.drpc.org
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: node funded-proof.mjs
