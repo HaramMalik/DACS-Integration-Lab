@@ -1,0 +1,21 @@
+Key binding {"schema":true,"contentAddress":true,"pqSelfSignature":true,"classicalSignature":true,"jwksCorrespondence":true,"anchorDigest":true,"baseTransaction":true,"baseBlock":true,"baseReceipt":true}
+accept {"id":"ATST-33C3C62B5555FAD6","mode":"recorded-time-replay","orderSignature":"verified","checks":{"signature":"verified","conditionHashes":"pass","counts":"pass","freshness":"pass","expiry":"pass","postQuantum":"verified"},"association":true,"decision":"accept-condition"}
+refuse {"id":"ATST-6675785E685C3673","mode":"recorded-time-replay","orderSignature":"verified","checks":{"signature":"verified","conditionHashes":"pass","counts":"pass","freshness":"pass","expiry":"pass","postQuantum":"verified"},"association":true,"decision":"refuse-condition"}
+modified signed result reject-evidence
+modified condition threshold reject-evidence
+wrong classical signature reject-evidence
+wrong PQ signature reject-evidence
+missing PQ live reject-evidence
+wrong PQ kid reject-evidence
+wrong reference digest reject-evidence
+wrong reference ID reject-evidence
+wrong reference issuer reject-evidence
+wrong counts reject-evidence
+extended expiry reject-evidence
+wrong deadline reject-evidence
+stale live evidence reject-evidence
+modified signed order rejected
+cross-order substitution rejected
+key statement edit detected
+anchor calldata edit detected
+Negative cases passed 17

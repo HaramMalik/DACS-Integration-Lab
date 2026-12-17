@@ -60,3 +60,7 @@ The output is a v2 fixture demonstration, not a production verifier or certifica
 ## Fixture provenance
 
 The snapshot includes response.data from [public vector 12-pq-companion-v2](https://insumermodel.com/.well-known/state-attestation-test-vectors.json) and the two relevant [public keys](https://insumermodel.com/.well-known/jwks.json). The order and its timestamp are synthetic. The reference is checked against the fixture during each run.
+
+## Live-source evidence
+
+[Real signed acceptance and refusal cases with archived keys, Base anchor comparison and application order references](live/README.md).

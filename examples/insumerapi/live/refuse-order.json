@@ -1,0 +1,15 @@
+{
+  "body": {
+    "schema": "dacs-lab.application-order-reference.v1",
+    "orderId": "demo-refuse-20261217",
+    "issuer": "https://api.insumermodel.com",
+    "id": "ATST-6675785E685C3673",
+    "kid": "insumer-attest-v2",
+    "digest": "0x3053a630a48508d73424c3e5e6a9b7e6832d3a3ea8d1853115275b374138b96f",
+    "until": 1797503956419,
+    "evaluatedAt": 1797502157419,
+    "conditionHash": "0xedb298fabbe0e15fe630067090b93b11fc8fd110ecd1cdbdebd1cceb9257c907",
+    "requestedWallet": "0xe1bd60d37280ece82dc1c944af1ab58693abe966"
+  },
+  "signature": "BwSpsCwfXUo3dz1IolTJ1pY0XEFA3ULahajSqDoWgBPL7b4wQTlxLEAZxCjN/XTKELY6ZpnKtxbmJUjnARnUAg=="
+}

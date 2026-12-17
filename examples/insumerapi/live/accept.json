@@ -1,0 +1,48 @@
+{
+  "ok": true,
+  "data": {
+    "attestation": {
+      "id": "ATST-33C3C62B5555FAD6",
+      "pass": true,
+      "results": [
+        {
+          "condition": 0,
+          "label": "Public demonstration: ETH balance at least 1",
+          "type": "token_balance",
+          "chainId": 1,
+          "met": true,
+          "evaluatedCondition": {
+            "type": "token_balance",
+            "chainId": 1,
+            "contractAddress": "native",
+            "operator": "gte",
+            "threshold": "1"
+          },
+          "conditionHash": "0xedb298fabbe0e15fe630067090b93b11fc8fd110ecd1cdbdebd1cceb9257c907",
+          "blockNumber": "0x196a315",
+          "blockTimestamp": "2026-12-17T10:08:59.000Z"
+        }
+      ],
+      "passCount": 1,
+      "failCount": 0,
+      "attestedAt": "2026-12-17T10:09:11.441Z",
+      "expiresAt": "2026-12-17T10:39:11.441Z"
+    },
+    "sig": "rfYiw124rNLQE9OtiBXSAwU6c70Cngm295rlO/ruujNh07vLO6sFjrx5rbe3QdQoARJTqLg582KEGUNeGN+zig==",
+    "kid": "insumer-attest-v2",
+    "pqSig": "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",
+    "pqKid": "insumer-attest-pq1"
+  },
+  "meta": {
+    "version": "1.0",
+    "timestamp": "2026-12-17T10:09:11.686Z",
+    "pricing": {
+      "thisCall": "No charge to you: this hosted endpoint pays from a shared daily allowance.",
+      "ownKeyCredits": 1,
+      "ownKeyUsdFrom": "$0.04",
+      "x402Usd": "$0.05",
+      "freeKey": "10 free verifications plus 100 requests a day",
+      "getKey": "https://insumermodel.com/developers/"
+    }
+  }
+}

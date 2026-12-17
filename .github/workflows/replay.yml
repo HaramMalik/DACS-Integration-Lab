@@ -25,3 +25,4 @@ jobs:
           node examples/insumerapi/verify.mjs | diff -u examples/insumerapi/results.txt -
           node examples/zapier/replay.mjs | diff -u examples/zapier/results.json -
           node examples/zapier/scheduled.mjs | diff -u examples/zapier/scheduled.txt -
+          node examples/insumerapi/live/replay.mjs | diff -u examples/insumerapi/live/results.txt -

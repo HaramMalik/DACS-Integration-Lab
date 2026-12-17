@@ -1,0 +1,13 @@
+{
+  "wallet": "0xe1bd60d37280ece82dc1c944af1ab58693abe966",
+  "conditions": [
+    {
+      "type": "token_balance",
+      "chainId": 1,
+      "contractAddress": "native",
+      "threshold": "1",
+      "label": "Public demonstration: ETH balance at least 1"
+    }
+  ],
+  "format": "jwt"
+}
