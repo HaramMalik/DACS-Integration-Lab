@@ -1,0 +1,43 @@
+name: Gateway SDK qualification
+on:
+  push:
+    branches: [agent-gateway-prototype]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sdk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build pinned upstream SDK
+        run: |
+          git clone --no-checkout https://github.com/DACS-Agent-commerce/dacs-sdk.git "$RUNNER_TEMP/dacs-sdk"
+          cd "$RUNNER_TEMP/dacs-sdk"
+          git checkout --detach 3904d704fb540e6e1d7dd502a0be29f20569c92d
+          test "$(git rev-parse HEAD)" = 3904d704fb540e6e1d7dd502a0be29f20569c92d
+          node -e 'if(require("./package.json").dacs.standardRevision!=="d45c0a292006b2fd2e40d2dbe0cd7ed518ad0f20")process.exit(1)'
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+      - name: Test actual SDK through gateway
+        run: |
+          mkdir -p examples/agent-gateway/node_modules/@kynesyslabs
+          ln -s "$RUNNER_TEMP/dacs-sdk" examples/agent-gateway/node_modules/@kynesyslabs/dacs
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {inspectIdentity} from './examples/agent-gateway/identity.mjs';
+          const ref='did:demos:agent:'+'a'.repeat(64);
+          const result=await inspectIdentity(ref);
+          assert.equal(result.canonicalIdentity,ref);
+          assert.equal(result.identityVerified,false);
+          assert.equal(result.disposition,'indeterminate');
+          assert.equal((await inspectIdentity('invalid')).disposition,'invalid-reference');
+          console.log('Pinned SDK identity inspection passed; authentication remains unverified');
+          JS
+          node --test examples/agent-gateway/server.test.mjs
