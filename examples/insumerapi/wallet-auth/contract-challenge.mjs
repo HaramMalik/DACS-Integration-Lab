@@ -15,8 +15,9 @@ export class ContractChallenges {
   const c=this.#pending.get(nonce);assert.ok(c&&this.clock()>=c.issuedAt&&this.clock()<c.expiresAt,'unknown or expired challenge');
   assert.equal(c.wallet,getAddress(wallet));assert.equal(c.orderId,orderId);assert.equal(c.intentHash,intentHash);
   await verifyContractWallet({provider,challenge:c,signature,chainId:this.chainId,blockTag});
+  const block=await provider.getBlock(blockTag);assert.ok(block&&block.hash,'authentication block unavailable');
   const now=this.clock();assert.ok(now>=c.issuedAt&&now<c.expiresAt,'expired challenge');
   assert.equal(this.#pending.get(nonce),c,'challenge already consumed');this.#pending.delete(nonce);
-  return Object.freeze({challenge:c,signature,authenticatedAt:now,chainId:this.chainId,blockTag});
+  return Object.freeze({challenge:c,signature,authenticatedAt:now,chainId:this.chainId,blockTag,blockHash:block.hash});
  }
 }
