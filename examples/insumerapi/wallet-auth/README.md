@@ -25,19 +25,31 @@ The default scenario checks a disposable wallet against a 1 ETH minimum balance 
 
 ## Pinned verified implementation
 
-Commit: 95c12d47cd9377b737e34dc645cf3d86a6e83f30
+Commit: eec759162eb6b498e0c2053a5309d840bda89142
 
-- Acceptance: ATST-9D5C54A7E2EA711E — https://github.com/HaramMalik/DACS-Integration-Lab/actions/runs/50100061979/job/154469002484
-- Refusal and configured retention: ATST-79AC917208A5A5E7 — https://github.com/HaramMalik/DACS-Integration-Lab/actions/runs/50100061979/job/154469001697
-- DACS regression: https://github.com/HaramMalik/DACS-Integration-Lab/actions/runs/50100061981
+- Acceptance: ATST-DF81B681939971EF — https://github.com/HaramMalik/DACS-Integration-Lab/actions/runs/50101695235/job/154474743517
+- Refusal and configured retention: ATST-787C6EE39D1E78A9 — https://github.com/HaramMalik/DACS-Integration-Lab/actions/runs/50101695235/job/154474744038
+- DACS regression: https://github.com/HaramMalik/DACS-Integration-Lab/actions/runs/50101695219
 - 12 unit tests passed; each live scenario additionally exercises four subject, two policy and three order tamper rejection assertions, plus duplicate storage rejection.
 - Official schema discovery: https://github.com/HaramMalik/DACS-Integration-Lab/actions/runs/50099461445
 
 Earlier zero-threshold and less-than balance probes were rejected; exact condition matching was not weakened. The documented account_code condition resolves the acceptance demonstration.
 
+## Acceptance criteria
+
+1. Wallet proof must match the signed audience, nonce, order and exact condition intent; wrong signer, expired and reused challenges are rejected.
+2. A fresh issuer response must bind the authenticated wallet in both JWTs and match the requested condition. Both JWT and raw attestation signatures must verify; altered subject, condition, signature or stale evidence is rejected.
+3. Genuine met and unmet conditions must produce distinct acceptance and valid refusal outcomes. Invalid evidence throws rather than authorizing.
+4. The application-signed order envelope and complete issuer response must replay offline with independently trusted application and issuer keys. Cross-order and modified evidence must fail.
+5. Retained records must contain the complete JWKS, full key-binding document and saved Base transaction, block and receipt evidence. Both binding signatures, content address, key correspondence and saved anchor evidence must verify; altered content address or anchor calldata must fail.
+6. Private file creation must be exclusive with mode 0600; configured retention must survive producer exit. No bearer JWT or private signing key is published.
+7. Both live scenarios and existing DACS regression CI must pass.
+
+These are lab-defined acceptance criteria, not issuer certification.
+
 ## Private retention
 
-Set DACS_PRIVATE_EVIDENCE_FILE to a new file in a private directory outside the repository and DACS_APP_SIGNING_KEY_FILE to a protected Ed25519 PEM private key. Retain the application public key and trusted issuer key snapshot independently. evidence-store.mjs exposes replayEvidence for offline historical verification. Files are exclusively created with mode 0600. CI verified configured retention survives producer exit, then deletes private evidence and keys. Raw bearer JWTs are not published. Historical replay is not current authorization.
+Set DACS_PRIVATE_EVIDENCE_FILE to a new file in a private directory outside the repository and DACS_APP_SIGNING_KEY_FILE to a protected Ed25519 PEM private key. Retain the application public key and trusted issuer key snapshot independently. evidence-store.mjs exposes replayEvidence for offline historical verification. Each record includes the full key-binding document and saved Base RPC evidence, verified again during replay. Saved RPC evidence is not a fresh chain query. Files are exclusively created with mode 0600. CI verified configured retention survives producer exit, then deletes private evidence and keys. Raw bearer JWTs are not published. Historical replay is not current authorization.
 
 ## Limits
 
