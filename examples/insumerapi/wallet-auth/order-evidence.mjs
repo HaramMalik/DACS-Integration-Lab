@@ -42,3 +42,11 @@ export function verifyOrder({envelope,issuer,jwks,publicKey,audience,orderId}){
  assert.equal(canonical(b),canonical(expected));
  return {decision:b.decision,historical:true,orderId:b.orderId};
 }
+
+// Async transactional path: never return an envelope before consumption commits.
+export async function signOrderTransactional(args,privateKey,consumption){
+ const body=bodyFor(args);
+ const envelope={body,signature:sign(null,message(body),privateKey).toString('base64')};
+ await consumption.consume(body.attestationId);
+ return envelope;
+}
