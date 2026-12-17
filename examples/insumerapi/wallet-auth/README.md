@@ -24,3 +24,6 @@ evidence-store.mjs writes a private file exclusively with mode 0600. CI uses a t
 
 ## Acceptance criteria
 Wallet control, genuine execution-time condition verification and signed order evidence with offline replay are demonstrated for refusal. A genuine acceptance path, operational durable retention and production readiness are not established.
+
+## Configured acceptance and durable retention
+The acceptance probe now uses the same positive native balance condition as refusal, with a dedicated eligible agent wallet. Run locally with INSUMER_ACCEPT_WALLET_KEY injected by a private secret manager; never paste or commit it. No transaction is performed. Confirm the issuer's threshold units before selecting the wallet. For persistent evidence set DACS_PRIVATE_EVIDENCE_FILE to a new file in a private directory outside the repository and DACS_APP_SIGNING_KEY_FILE to a protected Ed25519 PEM private key. Retain its public key independently for replay. These configured paths have not yet passed live operational validation. CI must not expose wallet credentials or upload bearer evidence.
