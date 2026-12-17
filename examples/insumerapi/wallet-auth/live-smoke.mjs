@@ -1,3 +1,5 @@
+import {generateKeyPairSync} from 'node:crypto';
+import {signOrder,verifyOrder} from './order-evidence.mjs';
 import {evaluate} from './policy.mjs';
 import {readFileSync} from 'node:fs';
 import {verifySubject} from './verify-subject.mjs';
@@ -26,4 +28,12 @@ assert.throws(()=>verifySubject(d,wallet.address,jwks,Date.parse(d.attestation.e
 const policy=evaluate(d,wallet.address,conditions,jwks,now);
 assert.throws(()=>evaluate(d,wallet.address,[{...conditions[0],threshold:'2'}],jwks,now));
 assert.throws(()=>evaluate(d,wallet.address,conditions,jwks,Date.parse(d.attestation.results[0].blockTimestamp)+120001));
-console.log(JSON.stringify({wallet:subject.subject,attestationId:subject.attestationId,reportedPass:d.attestation.pass,subjectVerified:true,negativeCases:4,decision:policy.decision,policyNegativeCases:2,note:'Pinned issuer keys; no authorization or bearer artifacts published'}));
+const {privateKey,publicKey}=generateKeyPairSync('ed25519');
+const audience='dacs-lab-live-reference';
+const envelope=signOrder({proof:r.proof,conditions,issuer:d,jwks,now,audience,orderId},privateKey);
+const replayArgs={envelope,issuer:d,jwks,publicKey,audience,orderId};
+assert.equal(verifyOrder(replayArgs).decision,policy.decision);
+assert.throws(()=>verifyOrder({...replayArgs,orderId:'other-order'}));
+assert.throws(()=>verifyOrder({...replayArgs,envelope:{...envelope,body:{...envelope.body,decision:'tampered'}}}));
+assert.throws(()=>verifyOrder({...replayArgs,issuer:{...d,jwt:'tampered'}}));
+console.log(JSON.stringify({wallet:subject.subject,attestationId:subject.attestationId,reportedPass:d.attestation.pass,subjectVerified:true,negativeCases:4,decision:policy.decision,policyNegativeCases:2,orderReplayVerified:true,orderNegativeCases:3,note:'Pinned issuer keys; no authorization or bearer artifacts published'}));
