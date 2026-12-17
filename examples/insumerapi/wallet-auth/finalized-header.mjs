@@ -3,7 +3,7 @@ export async function finalizedHeader(blockNumber,{rpc=process.env.DACS_ETH_RPC,
  assert.ok(rpc&&new URL(rpc).protocol==='https:','trusted HTTPS Ethereum RPC required');
  async function call(method,params){
   const res=await transport(rpc,{method:'POST',redirect:'error',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:AbortSignal.timeout(20000)});
-  assert.ok(res.ok,'RPC HTTP failure');const j=await res.json();assert.ok(j.id===1&&!j.error&&j.result!=null,'RPC result unavailable');return j.result;
+  assert.ok(res.ok,'RPC HTTP failure '+new URL(rpc).hostname+' '+res.status);const j=await res.json();assert.ok(j.id===1&&!j.error&&j.result!=null,'RPC result unavailable');return j.result;
  }
  assert.equal(BigInt(await call('eth_chainId',[])),1n);
  const height=BigInt(blockNumber);
