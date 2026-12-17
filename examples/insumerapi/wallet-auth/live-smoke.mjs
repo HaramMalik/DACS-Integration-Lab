@@ -1,3 +1,4 @@
+import {evaluate} from './policy.mjs';
 import {readFileSync} from 'node:fs';
 import {verifySubject} from './verify-subject.mjs';
 import assert from 'node:assert/strict';
@@ -22,4 +23,7 @@ assert.throws(()=>verifySubject(d,Wallet.createRandom().address,jwks,now));
 assert.throws(()=>verifySubject({...d,jwt:d.jwt.slice(0,d.jwt.lastIndexOf('.')+1)+'AA'},wallet.address,jwks,now));
 assert.throws(()=>verifySubject({...d,pqJwt:d.pqJwt.slice(0,d.pqJwt.lastIndexOf('.')+1)+'AA'},wallet.address,jwks,now));
 assert.throws(()=>verifySubject(d,wallet.address,jwks,Date.parse(d.attestation.expiresAt)));
-console.log(JSON.stringify({wallet:subject.subject,attestationId:subject.attestationId,reportedPass:d.attestation.pass,subjectVerified:true,negativeCases:4,decision:'unverified-policy',note:'Pinned issuer keys; no authorization or bearer artifacts published'}));
+const policy=evaluate(d,wallet.address,conditions,jwks,now);
+assert.throws(()=>evaluate(d,wallet.address,[{...conditions[0],threshold:'2'}],jwks,now));
+assert.throws(()=>evaluate(d,wallet.address,conditions,jwks,Date.parse(d.attestation.results[0].blockTimestamp)+120001));
+console.log(JSON.stringify({wallet:subject.subject,attestationId:subject.attestationId,reportedPass:d.attestation.pass,subjectVerified:true,negativeCases:4,decision:policy.decision,policyNegativeCases:2,note:'Pinned issuer keys; no authorization or bearer artifacts published'}));
