@@ -18,6 +18,6 @@ jobs:
           from pathlib import Path
           lines=Path(os.environ['RUNNER_TEMP'],'insumer-openapi.yaml').read_text().splitlines()
           for i,line in enumerate(lines):
-              if 290 <= i <= 425 or 430 <= i <= 452 or 1980 <= i <= 2035:
+              if any(re.search(r'merkle|accountProof|stateRoot|codeHash|proofType|blockHeader', x, re.I) for x in lines[max(0,i-8):i+9]):
                   print(f'{i+1}: '+line)
           PY
