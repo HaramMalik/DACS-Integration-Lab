@@ -23,4 +23,6 @@ jobs:
       - run: npm test
       - name: Genuine issuer connectivity (no credentials)
         if: github.event_name == 'push' && github.ref == 'refs/heads/insumer-wallet-auth-reference'
-        run: node live-smoke.mjs
+        run: |
+          node live-smoke.mjs
+          node live-smoke.mjs --accept
