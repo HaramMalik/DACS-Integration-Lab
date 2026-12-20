@@ -4,7 +4,7 @@ Choose a review question. Each page identifies its inputs, replay steps and limi
 
 | System | Review question |
 | --- | --- |
-| [Action reviews](review/) | Which request does an observed outcome belong to? Explore 20 synthetic profiles. |
+| [Action reviews](review/) | Which request does an observed outcome belong to? Explore 22 synthetic profiles. |
 | [Resend](resend/) | Should an agent retry an order confirmation after 24 hours? |
 | [AgentMail](agentmail/) | Which recipient’s server accepted the message? |
 | [Rye](rye/) | Which payment has a confirmed order? |

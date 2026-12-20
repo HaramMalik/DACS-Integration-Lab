@@ -24,3 +24,5 @@ These independent synthetic profiles share one comparison rule. Each checks seve
 | [Shippo](../shippo/) | When an order has two shipments, can a reviewer tie a delivery update to the correct carrier and tracking number? |
 | [Brevo](../brevo/) | When many events reach one webhook, can an agent trace delivery to the right message and recipient without relying on the webhook ID alone? |
 | [ClickSend](../clicksend/) | If an agent submits two texts, can it show which message has a delivery receipt instead of relying on the batch response? |
+| [Windmill](../windmill/) | When an agent retries a flow, can a reviewer identify which parent run produced a successful sub-job? |
+| [PostGrid](../postgrid/) | When two certified letters go to one address, can a reviewer trace a carrier update to the correct mail order? |

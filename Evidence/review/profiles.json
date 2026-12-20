@@ -118,5 +118,17 @@
     "scope": "recipient",
     "early": "submitted",
     "goal": "delivery reported"
+  },
+  "windmill": {
+    "key": "sub-job",
+    "scope": "parent flow",
+    "early": "running",
+    "goal": "success"
+  },
+  "postgrid": {
+    "key": "tracking number",
+    "scope": "mail order",
+    "early": "assigned",
+    "goal": "delivery reported"
   }
 }
