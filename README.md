@@ -29,10 +29,11 @@ Reproducible examples for the [Demos Agent Commerce Standards (DACS)](https://gi
 
 | Question | Offline walkthrough |
 | --- | --- |
+| Does a payment event belong to this order? | [Locus Checkout · synthetic session matching and duplicate detection](examples/locus/) |
 | Was a wallet attestation valid at order time? | [InsumerAPI · signed evidence and expiry](examples/insumerapi/) |
 | Does a scheduled Slack action prove a post appeared? | [Zapier MCP · reported and observed outcomes](examples/zapier/) |
 
-These independent examples use public test data or synthetic records. Neither demonstrates a deployed partner integration.
+These independent examples use public test data or synthetic records. None demonstrates a deployed partner integration.
 
 ## Run the five-stage example
 
