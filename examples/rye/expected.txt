@@ -1,0 +1,10 @@
+case | payment | order | shipment | review
+payment only | reported | unknown | unknown | -
+confirmed | reported | confirmed | unknown | -
+failed | reported | failed | unknown | -
+tracking | reported | confirmed | update only | -
+same price, other order | reported | unknown | unknown | other intent
+duplicate confirmation | reported | confirmed | unknown | repeated record
+conflicting states | reported | conflict | unknown | review order history
+reverse arrival | reported | conflict | unknown | review order history
+other shipment | reported | confirmed | unknown | other intent
