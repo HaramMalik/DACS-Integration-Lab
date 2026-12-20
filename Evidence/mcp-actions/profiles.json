@@ -1,0 +1,122 @@
+[
+  {
+    "name": "Linear",
+    "id": "linear",
+    "source": "https://linear.app/docs/mcp",
+    "action": "issue update",
+    "scope": "issue ID",
+    "question": "Two issues have the same title. Can a reviewer trace an agent’s status change to the intended issue after a retry?"
+  },
+  {
+    "name": "Shortcut",
+    "id": "shortcut",
+    "source": "https://www.shortcut.com/help/integrations/mcp-server/",
+    "action": "Story edit",
+    "scope": "Story ID",
+    "question": "When an agent edits one of two similarly titled Stories in an Epic, which record lets a reviewer verify the right Story changed?"
+  },
+  {
+    "name": "ClickUp",
+    "id": "clickup",
+    "source": "https://help.clickup.com/hc/en-us/articles/33335772678423-What-is-ClickUp-MCP",
+    "action": "task routing",
+    "scope": "List ID",
+    "question": "If two Spaces have a List called Intake, can a reviewer confirm which List received a task routed by an agent?"
+  },
+  {
+    "name": "Teamwork",
+    "id": "teamwork",
+    "source": "https://www.teamwork.com/blog/mcp-server/",
+    "action": "schedule change",
+    "scope": "client project ID",
+    "question": "If two client projects use the same task template, how does a reviewer confirm which project received an agent’s schedule change?"
+  },
+  {
+    "name": "Asana",
+    "id": "asana",
+    "source": "https://developers.asana.com/docs/mcp-tools-reference",
+    "action": "task creation",
+    "scope": "project ID",
+    "question": "If a client retries a task creation after losing the response, can a reviewer distinguish a second confirmation from a second task in the intended project?"
+  },
+  {
+    "name": "Fivetran",
+    "id": "fivetran",
+    "source": "https://fivetran.com/docs/mcp-server/changelog",
+    "action": "connection change",
+    "scope": "connection ID",
+    "question": "With your MCP server in public preview, how would a reviewer verify which connection an agent changed when two connectors share a source type?"
+  },
+  {
+    "name": "Cloudinary",
+    "id": "cloudinary",
+    "source": "https://cloudinary.com/documentation/cloudinary_llm_mcp",
+    "action": "asset transformation",
+    "scope": "asset version",
+    "question": "When an agent transforms an asset after its source is replaced, can a reviewer verify which source version the result used?"
+  },
+  {
+    "name": "Mux",
+    "id": "mux",
+    "source": "https://www.mux.com/docs/integrations/mcp-server",
+    "action": "video upload",
+    "scope": "upload ID",
+    "question": "If an agent retries a video upload after a timeout, can an operator distinguish two receipts for one upload from two separate uploads?"
+  },
+  {
+    "name": "Contentful",
+    "id": "contentful",
+    "source": "https://www.contentful.com/developers/docs/tools/mcp-server/",
+    "action": "entry update",
+    "scope": "environment ID",
+    "question": "When staging and production contain the same entry ID, how does a reviewer verify where an agent’s edit actually landed?"
+  },
+  {
+    "name": "Sanity",
+    "id": "sanity",
+    "source": "https://www.sanity.io/docs/ai/mcp-server",
+    "action": "document edit",
+    "scope": "dataset ID",
+    "question": "When a document exists in both a preview and a production dataset, can a reviewer verify which copy an agent edited?"
+  },
+  {
+    "name": "Storyblok",
+    "id": "storyblok",
+    "source": "https://new-www.storyblok.com/docs/tooling/mcp-server",
+    "action": "content change",
+    "scope": "space ID",
+    "question": "When two spaces share a story slug, which evidence lets a reviewer confirm where the agent’s change landed?"
+  },
+  {
+    "name": "LaunchDarkly",
+    "id": "launchdarkly",
+    "source": "https://launchdarkly.com/docs/home/getting-started/mcp",
+    "action": "flag change",
+    "scope": "environment ID",
+    "question": "If a release agent updates a flag shared by staging and production, can an operator verify the target environment from a separate audit record?"
+  },
+  {
+    "name": "Flagsmith",
+    "id": "flagsmith",
+    "source": "https://www.flagsmith.com/mcp-server",
+    "action": "flag update",
+    "scope": "project ID",
+    "question": "When two projects use the same flag name, can a reviewer tie an agent’s change to the intended project after a retry?"
+  },
+  {
+    "name": "Unleash",
+    "id": "unleash",
+    "source": "https://docs.getunleash.io/integrate/mcp",
+    "action": "flag rollout",
+    "scope": "strategy ID",
+    "question": "If a flag has several rollout strategies, how does a reviewer check which strategy an agent changed after a release retry?"
+  },
+  {
+    "name": "Statsig",
+    "id": "statsig",
+    "source": "https://docs.statsig.com/integrations/mcp/overview",
+    "action": "gate update",
+    "scope": "gate ID",
+    "question": "If a scheduled CI job retries a gate update, can a reviewer distinguish a repeated acknowledgment from a second recorded change?"
+  }
+]

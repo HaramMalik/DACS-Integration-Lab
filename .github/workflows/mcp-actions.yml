@@ -1,0 +1,13 @@
+name: MCP action review
+on:
+  push:
+    branches: [mcp-action-review]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 Evidence/mcp-actions/review.py
+      - run: python3 Evidence/mcp-context/review.py
