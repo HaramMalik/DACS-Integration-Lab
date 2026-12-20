@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from examples.receipt import compare
+from Evidence.receipt import compare
 
 ROOT = Path(__file__).resolve().parents[1]
 A = ("order-1", "A")
@@ -34,5 +34,5 @@ class DecisionTests(unittest.TestCase):
 
     def test_documented_output(self):
         actual = subprocess.check_output(
-            [sys.executable, str(ROOT / "examples/receipt.py")], text=True)
+            [sys.executable, str(ROOT / "Evidence/receipt.py")], text=True)
         self.assertEqual(actual, (ROOT / "docs/results.txt").read_text(encoding="utf-8"))

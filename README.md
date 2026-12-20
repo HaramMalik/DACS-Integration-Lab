@@ -9,11 +9,11 @@
 
 # DACS Integration Lab
 
-Reproducible examples for the [Demos Agent Commerce Standards (DACS)](https://github.com/DACS-Agent-commerce/DACS-Standard). Run an offline verification, inspect cryptographic receipts and learn what evidence a live settlement would require.
+Reproducible evidence for the [Demos Agent Commerce Standards (DACS)](https://github.com/DACS-Agent-commerce/DACS-Standard). Run an offline verification, inspect cryptographic receipts and learn what evidence a live settlement would require.
 
 **Can another system check what an agent agreed to, what it paid and where the result went?** This lab shows how to inspect signed commerce records and where a reviewer still needs independent evidence.
 
-**Maintained by [Haram Malik](https://github.com/HaramMalik)** · AI infrastructure and Serial Architecture Entrepreneur · [malik@kynesys.xyz](mailto:malik@kynesys.xyz) · [LinkedIn](https://www.linkedin.com/in/harammalik/)
+**Maintained by [Haram Malik](https://github.com/HaramMalik)** · AI Infra Architect @Demos Network · [malik@kynesys.xyz](mailto:malik@kynesys.xyz) · [LinkedIn](https://www.linkedin.com/in/harammalik/)
 
 [Official DACS standard](https://github.com/DACS-Agent-commerce/DACS-Standard) · [Demos Network](https://demos.sh) · [Architecture](docs/architecture.md) · [Roadmap](docs/roadmap.md) · [Changes](CHANGELOG.md)
 
@@ -21,28 +21,32 @@ Reproducible examples for the [Demos Agent Commerce Standards (DACS)](https://gi
 
 | Your goal | First step |
 | --- | --- |
-| Evaluate the evidence | [Inspect the signed example](fixtures/lifecycle.json) and [compare expected results](docs/lifecycle.txt) |
+| Evaluate the evidence | [Inspect the signed fixture](fixtures/lifecycle.json) and [compare expected results](docs/lifecycle.txt) |
 | Assess a Demos Network integration | [Review the five substrate requirements](docs/standard.md#demos-integration-boundaries) |
 | Scope a pilot | [Describe one synthetic workflow](#explore-an-integration) and define the pass criterion |
 
-## Review an application example
+## [Evidence](Evidence/)
 
-| Question | Offline walkthrough |
+| System | Review question |
 | --- | --- |
-| Was a wallet attestation valid at order time? | [InsumerAPI · signed evidence and expiry](examples/insumerapi/) |
-| Does a scheduled Slack action prove a post appeared? | [Zapier MCP · reported and observed outcomes](examples/zapier/) |
+| [AgentMail](Evidence/agentmail/) | Which recipient’s server accepted the message? |
+| [Rye](Evidence/rye/) | Which payment has a confirmed order? |
+| [Locus](Evidence/locus/) | Does a valid event match this checkout session and order? |
+| [Cryptorefills](Evidence/cryptorefills/) | Can the merchant receipt be checked against the session? |
+| [InsumerAPI](Evidence/insumerapi/) | Was the attestation valid at order time? |
+| [Zapier](Evidence/zapier/) | Was a scheduled Slack post observed? |
 
-These independent examples use public test data or synthetic records. Neither demonstrates a deployed partner integration.
+These independent replays use public or synthetic inputs. They do not establish a deployed integration.
 
-## Run the five-stage example
+## Run the five-stage replay
 
 Run the following from a local checkout with Node.js 22 or 24. No wallet, API key, network call or package installation is required.
 
 ```sh
-node examples/lifecycle.mjs
+node Evidence/lifecycle.mjs
 ```
 
-The replay checks **five content hashes and seven top-level Ed25519 signatures** from one [upstream example](fixtures/lifecycle.json). It then runs six negative cases. Try the final bundle case to see why recalculating a hash after editing an outcome cannot repair the signature.
+The replay checks **five content hashes and seven top-level Ed25519 signatures** from one [upstream fixture](fixtures/lifecycle.json). It then runs six negative cases. Try the final bundle case to see why recalculating a hash after editing an outcome cannot repair the signature.
 
 | Stage | Signed record | Local checks |
 | --- | --- | --- |
@@ -52,18 +56,18 @@ The replay checks **five content hashes and seven top-level Ed25519 signatures**
 | 04 · Settle | SettlementEvidence | Evidence hash and signer’s signature |
 | 05 · Verify | AttestationBundle | Listing reference and two bundle signatures |
 
-[Expected output](docs/lifecycle.txt) · [Source revision and verification limits](docs/standard.md) · [Replay code](examples/lifecycle.mjs)
+[Expected output](docs/lifecycle.txt) · [Source revision and verification limits](docs/standard.md) · [Replay code](Evidence/lifecycle.mjs)
 
-> **Scope** · Independent engineering prototype for the Demos ecosystem. The pinned example uses legacy signature encoding. These checks do not certify DACS conformance, establish a live settlement or imply endorsement by Demos or a partner.
+> **Scope** · Independent engineering prototype for the Demos ecosystem. The pinned fixture uses legacy signature encoding. These checks do not certify DACS conformance, establish a live settlement or imply endorsement by Demos or a partner.
 
 ## Test an integration
 
 An agent has approval to deliver order 1 to A. The service reports A, but a separate observation shows B. Can a reviewer catch the discrepancy without reading the order contents?
 
-For this separate synthetic example, run these commands from the repository root with Python 3.10 or later. No dependencies, credentials or network access are needed.
+For this separate synthetic fixture, run these commands from the repository root with Python 3.10 or later. No dependencies, credentials or network access are needed.
 
 ```sh
-python3 examples/receipt.py
+python3 Evidence/receipt.py
 python3 -m unittest discover -s tests -v
 ```
 
@@ -77,7 +81,7 @@ On Windows, use `py -3` in place of `python3`. [See the expected output](docs/re
 | A | A | A | B | Inconsistent |
 | A | A | A | A | Simulated match |
 
-Each record also carries an order ID. Even a matching destination fails reconciliation when the observation belongs to another order. This example assumes reliable inputs and does not authenticate them.
+Each record also carries an order ID. Even a matching destination fails reconciliation when the observation belongs to another order. This replay assumes reliable inputs and does not authenticate them.
 
 ## Contribute and review
 

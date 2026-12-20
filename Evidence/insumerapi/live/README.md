@@ -1,3 +1,5 @@
+<a href="https://github.com/insumerapi"><img align="right" src="https://avatars.githubusercontent.com/u/333875889?v=4" width="72" alt="InsumerAPI GitHub profile"></a>
+
 # InsumerAPI — genuine signed wallet-condition evidence for an application order
 
 This is an application-level prototype for a DACS evidence reference, using two real issuer responses acquired from InsumerAPI's hosted MCP server on 2026-12-17. It adds no normative DACS schema fields and performs no real transaction or settlement.
@@ -7,9 +9,9 @@ This is an application-level prototype for a DACS evidence reference, using two 
 Node.js 24.24.0 or later in the 24 release series, with built-in ML-DSA-65.
 
 ```sh
-node examples/insumerapi/live/replay.mjs
-node examples/insumerapi/live/replay.mjs | diff -u examples/insumerapi/live/results.txt -
-node examples/insumerapi/live/replay.mjs --live-now
+node Evidence/insumerapi/live/replay.mjs
+node Evidence/insumerapi/live/replay.mjs | diff -u Evidence/insumerapi/live/results.txt -
+node Evidence/insumerapi/live/replay.mjs --live-now
 ```
 
 The default runs deterministic evaluation at the locally constructed order time, checks historical replay separately, and exercises 17 negative cases. The wall-clock option reports rejection once freshness or expiry is exceeded. The original 78-case historical and live policy regression is unchanged.
@@ -42,3 +44,5 @@ The demo references are local test artifacts, not issuer-signed DACS receipts. T
 ## Acquisition
 
 MCP endpoint https://api.insumermodel.com/mcp, method tools/call, name insumer_attest. See [acceptance request parameters](accept-request.json) and [refusal request parameters](refuse-request.json). This was a shared-allowance hosted request without an API key or charges to the caller, according to issuer metadata. The raw signed attestation and signatures are preserved exactly as values; public fixture excludes the JWT siblings. No further live calls are required for deterministic verification.
+
+<sub>Image from [InsumerAPI on GitHub](https://github.com/insumerapi). Independent lab work. No endorsement implied.</sub>

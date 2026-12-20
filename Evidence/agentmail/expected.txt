@@ -1,0 +1,12 @@
+dispatch | sent only
+recipient acceptance | recipient server accepted
+different recipient | sent only
+another message in thread | sent only
+another inbox | no matching record
+another thread | no matching record
+repeated delivery | recipient server accepted
+bounce | bounce reported
+conflicting feedback | conflicting outcomes
+reverse arrival | conflicting outcomes
+reused ID | event ID conflict
+split recipients | recipient server accepted

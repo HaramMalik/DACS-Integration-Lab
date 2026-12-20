@@ -1,3 +1,5 @@
+<a href="https://github.com/insumerapi"><img align="right" src="https://avatars.githubusercontent.com/u/333875889?v=4" width="72" alt="InsumerAPI GitHub profile"></a>
+
 # Referencing an InsumerAPI attestation from an order
 
 Can a reviewer tell whether an attestation covered the time of an order without copying its full contents into an order receipt? This offline example checks one historical public fixture against a synthetic order. It proposes an application-level reference for DACS implementers. It defines no new DACS fields.
@@ -5,7 +7,7 @@ Can a reviewer tell whether an attestation covered the time of an order without 
 From the lab root, run with Node.js 24.24.0 and its built-in ML-DSA-65 support.
 
 ```sh
-node examples/insumerapi/verify.mjs
+node Evidence/insumerapi/verify.mjs
 ```
 
 [78 expected outcomes](results.txt) · [Replay code](verify.mjs) · [Order reference](reference.json) · [Public test inputs](inputs.json)
@@ -64,3 +66,7 @@ The snapshot includes response.data from [public vector 12-pq-companion-v2](http
 ## Live-source evidence
 
 [Real signed acceptance and refusal cases with archived keys, Base anchor comparison and application order references](live/README.md).
+
+[Separate wallet authentication evidence](wallet-auth/)
+
+<sub>Image from [InsumerAPI on GitHub](https://github.com/insumerapi). Independent lab work. No endorsement implied.</sub>
