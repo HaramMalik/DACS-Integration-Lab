@@ -4,6 +4,7 @@ Choose a review question. Each page identifies its inputs, replay steps and limi
 
 | System | Review question |
 | --- | --- |
+| [Resend](resend/) | Should an agent retry an order confirmation after 24 hours? |
 | [AgentMail](agentmail/) | Which recipient’s server accepted the message? |
 | [Rye](rye/) | Which payment has a confirmed order? |
 | [Locus](locus/) | Does a valid event match this checkout session and order? |
