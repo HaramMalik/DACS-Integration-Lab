@@ -29,6 +29,7 @@ Reproducible evidence for the [Demos Agent Commerce Standards (DACS)](https://gi
 
 | System | Review question |
 | --- | --- |
+| [Action reviews](Evidence/review/) | Which request does an observed outcome belong to? Explore 20 synthetic profiles. |
 | [Resend](Evidence/resend/) | Should an agent retry an order confirmation after 24 hours? |
 | [AgentMail](Evidence/agentmail/) | Which recipient’s server accepted the message? |
 | [Rye](Evidence/rye/) | Which payment has a confirmed order? |

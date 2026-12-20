@@ -1,0 +1,122 @@
+{
+  "novu": {
+    "key": "notification transaction",
+    "scope": "subscriber",
+    "early": "triggered",
+    "goal": "delivery reported"
+  },
+  "courier": {
+    "key": "message",
+    "scope": "recipient",
+    "early": "queued",
+    "goal": "delivery reported"
+  },
+  "knock": {
+    "key": "workflow message",
+    "scope": "channel",
+    "early": "sent",
+    "goal": "delivery reported"
+  },
+  "paragon": {
+    "key": "workflow execution",
+    "scope": "connected user",
+    "early": "started",
+    "goal": "completed"
+  },
+  "inngest": {
+    "key": "function run",
+    "scope": "triggering event",
+    "early": "started",
+    "goal": "completed"
+  },
+  "bitpay": {
+    "key": "invoice",
+    "scope": "merchant order",
+    "early": "paid",
+    "goal": "confirmed"
+  },
+  "lithic": {
+    "key": "clearing event",
+    "scope": "authorization",
+    "early": "authorized",
+    "goal": "cleared"
+  },
+  "increase": {
+    "key": "ACH transfer",
+    "scope": "payment instruction",
+    "early": "submitted",
+    "goal": "return reported"
+  },
+  "giftbit": {
+    "key": "reward",
+    "scope": "intended recipient",
+    "early": "created",
+    "goal": "delivery reported"
+  },
+  "spreedly": {
+    "key": "capture",
+    "scope": "authorization",
+    "early": "authorized",
+    "goal": "capture succeeded"
+  },
+  "finix": {
+    "key": "transfer",
+    "scope": "merchant order",
+    "early": "pending",
+    "goal": "succeeded"
+  },
+  "modern-treasury": {
+    "key": "payment order",
+    "scope": "payout instruction",
+    "early": "processing",
+    "goal": "completed"
+  },
+  "tango": {
+    "key": "line item",
+    "scope": "reward recipient",
+    "early": "issued",
+    "goal": "delivery reported"
+  },
+  "reloadly": {
+    "key": "top-up transaction",
+    "scope": "recipient reference",
+    "early": "pending",
+    "goal": "successful"
+  },
+  "tremendous": {
+    "key": "reward",
+    "scope": "recipient",
+    "early": "created",
+    "goal": "delivery reported"
+  },
+  "lob": {
+    "key": "letter",
+    "scope": "mailing request",
+    "early": "mailed",
+    "goal": "delivery reported"
+  },
+  "easypost": {
+    "key": "tracker",
+    "scope": "shipment",
+    "early": "in transit",
+    "goal": "delivery reported"
+  },
+  "shippo": {
+    "key": "tracking number",
+    "scope": "carrier",
+    "early": "in transit",
+    "goal": "delivery reported"
+  },
+  "brevo": {
+    "key": "transactional message",
+    "scope": "recipient",
+    "early": "sent",
+    "goal": "delivery reported"
+  },
+  "clicksend": {
+    "key": "SMS message",
+    "scope": "recipient",
+    "early": "submitted",
+    "goal": "delivery reported"
+  }
+}
