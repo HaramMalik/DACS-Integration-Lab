@@ -1,0 +1,82 @@
+{
+  "mcpize": {
+    "scope": "charge reference",
+    "tool": "paid_tool"
+  },
+  "lago": {
+    "scope": "usage event",
+    "tool": "usage_lookup"
+  },
+  "merge": {
+    "scope": "linked account",
+    "tool": "connector_action"
+  },
+  "apideck": {
+    "scope": "connection",
+    "tool": "execute_tool"
+  },
+  "stacklok": {
+    "scope": "server instance",
+    "tool": "gateway_call"
+  },
+  "klavis": {
+    "scope": "user connection",
+    "tool": "helper_action"
+  },
+  "e2b": {
+    "scope": "sandbox",
+    "tool": "sandbox_tool"
+  },
+  "upstash": {
+    "scope": "Redis database",
+    "tool": "resource_lookup"
+  },
+  "turso": {
+    "scope": "database",
+    "tool": "database_query"
+  },
+  "posthog": {
+    "scope": "project",
+    "tool": "AI_analysis"
+  },
+  "grafana": {
+    "scope": "data source",
+    "tool": "dashboard_query"
+  },
+  "wandb": {
+    "scope": "Weave run",
+    "tool": "trace_summary"
+  },
+  "better-stack": {
+    "scope": "telemetry source",
+    "tool": "log_query"
+  },
+  "sentry": {
+    "scope": "project",
+    "tool": "search_issues"
+  },
+  "honeycomb": {
+    "scope": "dataset",
+    "tool": "telemetry_query"
+  },
+  "parallel": {
+    "scope": "research task",
+    "tool": "web_research"
+  },
+  "tavily": {
+    "scope": "source URL",
+    "tool": "page_extraction"
+  },
+  "browserless": {
+    "scope": "browser session",
+    "tool": "screenshot"
+  },
+  "serpapi": {
+    "scope": "search engine",
+    "tool": "search"
+  },
+  "scrapegraphai": {
+    "scope": "source page",
+    "tool": "structured_extraction"
+  }
+}

@@ -29,6 +29,7 @@ Reproducible evidence for the [Demos Agent Commerce Standards (DACS)](https://gi
 
 | System | Review question |
 | --- | --- |
+| [MCP tool results](Evidence/mcp/) | Can another reviewer match the output to the intended call? Explore 20 profiles. |
 | [Paymentwall](Evidence/paymentwall/) | Can a retry credit the same purchase twice? |
 | [Civic](Evidence/civic/) | Does a permitted MCP call have a matching response? |
 | [Saleor](Evidence/saleor/) | Have two units of the same order line actually been fulfilled? |

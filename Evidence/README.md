@@ -4,6 +4,7 @@ Choose a review question. Each page identifies its inputs, replay steps and limi
 
 | System | Review question |
 | --- | --- |
+| [MCP tool results](mcp/) | Can another reviewer match the output to the intended call? Explore 20 profiles. |
 | [Paymentwall](paymentwall/) | Can a retry credit the same purchase twice? |
 | [Civic](civic/) | Does a permitted MCP call have a matching response? |
 | [Saleor](saleor/) | Have two units of the same order line actually been fulfilled? |
