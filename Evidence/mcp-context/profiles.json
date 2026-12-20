@@ -166,5 +166,21 @@
     "dimension": "collection",
     "scenario": "an HTTP 200 response carries isError=true",
     "source": "https://docs.weaviate.io/weaviate/configuration/mcp-server"
+  },
+  {
+    "provider": "Comet",
+    "id": "opik",
+    "workflow": "Opik trace inspection",
+    "dimension": "parent span",
+    "scenario": "two branches of a trace call the same tool",
+    "source": "https://www.comet.com/docs/opik/mcp-server/use-cases"
+  },
+  {
+    "provider": "LangChain",
+    "id": "delegate",
+    "workflow": "Managed Agent delegation",
+    "dimension": "caller task ID",
+    "scenario": "two independent calls return identical answers",
+    "source": "https://docs.langchain.com/langsmith/javascript/managed-agents-mcp-endpoint"
   }
 ]

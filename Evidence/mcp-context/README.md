@@ -137,3 +137,15 @@ For browser inspection, can a reviewer confirm the browser session when a fresh 
 [Weaviate product reference](https://docs.weaviate.io/weaviate/configuration/mcp-server)
 
 For permission handling, can a reviewer confirm the collection when an HTTP 200 response carries isError=true? The error profile varies the collection while holding the result fixed. The scope case expects different-context. The error case expects tool-error even with HTTP 200.
+
+## Comet
+
+[Comet MCP reference](https://www.comet.com/docs/opik/mcp-server/use-cases)
+
+For Opik trace inspection, can a reviewer confirm the parent span when two branches of a trace call the same tool? The lab expects different-context for a swapped parent span. Session here is a caller-side review identifier, independent of any server-side session.
+
+## LangChain
+
+[LangChain MCP reference](https://docs.langchain.com/langsmith/javascript/managed-agents-mcp-endpoint)
+
+For Managed Agent delegation, can a reviewer confirm the caller task ID when two independent calls return identical answers? The lab expects different-context for a swapped caller task ID. Session here is a caller-side review identifier, independent of any server-side session.
