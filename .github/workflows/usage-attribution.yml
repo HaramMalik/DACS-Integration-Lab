@@ -1,0 +1,13 @@
+name: Usage attribution review
+on:
+  push:
+    branches: [usage-attribution-review]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 -m unittest -v review test_attribution
+        working-directory: Evidence/metered-calls
