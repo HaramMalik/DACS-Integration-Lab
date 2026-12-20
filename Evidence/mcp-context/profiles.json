@@ -1,0 +1,170 @@
+[
+  {
+    "provider": "Rootly",
+    "id": "handoff",
+    "workflow": "on-call handoff summary",
+    "dimension": "rotation",
+    "scenario": "two rotations share the same on-call engineer",
+    "source": "https://mcp.rootly.com/"
+  },
+  {
+    "provider": "incident.io",
+    "id": "incident",
+    "workflow": "incident lookup",
+    "dimension": "credential scope",
+    "scenario": "an agent switches from user OAuth to an API key",
+    "source": "https://incident.io/changelog/remote-mcp-server"
+  },
+  {
+    "provider": "Checkly",
+    "id": "monitor",
+    "workflow": "monitoring check",
+    "dimension": "check ID",
+    "scenario": "two checks return the same status",
+    "source": "https://www.checklyhq.com/changelog/checkly-mcp-server/"
+  },
+  {
+    "provider": "FireHydrant",
+    "id": "response",
+    "workflow": "incident response",
+    "dimension": "OAuth principal",
+    "scenario": "two responders query the same incident",
+    "source": "https://docs.firehydrant.com/docs/mcp-server"
+  },
+  {
+    "provider": "Railway",
+    "id": "redeploy",
+    "workflow": "service redeploy",
+    "dimension": "environment",
+    "scenario": "staging and production use the same service name",
+    "source": "https://docs.railway.com/ai/mcp-server"
+  },
+  {
+    "provider": "Buildkite",
+    "id": "build",
+    "workflow": "build lookup",
+    "dimension": "pipeline",
+    "scenario": "the same build number appears in two pipelines",
+    "source": "https://buildkite.com/docs/apis/mcp-server/tools"
+  },
+  {
+    "provider": "CircleCI",
+    "id": "workflow",
+    "workflow": "workflow review",
+    "dimension": "run ID",
+    "scenario": "a failed workflow is rerun on the same commit",
+    "source": "https://circleci.com/docs/guides/toolkit/using-the-circleci-mcp-server/"
+  },
+  {
+    "provider": "Depot",
+    "id": "org",
+    "workflow": "build review",
+    "dimension": "organization",
+    "scenario": "one developer switches between two organizations",
+    "source": "https://depot.dev/blog/depot-mcp"
+  },
+  {
+    "provider": "Modal",
+    "id": "execution",
+    "workflow": "Python execution",
+    "dimension": "execution ID",
+    "scenario": "two isolated runs print the same output",
+    "source": "https://modal.com/docs/guide/mcp"
+  },
+  {
+    "provider": "Coder",
+    "id": "workspace",
+    "workflow": "workspace action",
+    "dimension": "workspace ID",
+    "scenario": "two workspaces use the same template",
+    "source": "https://coder.com/docs/mcp-server"
+  },
+  {
+    "provider": "Daytona",
+    "id": "sandbox",
+    "workflow": "sandbox execution",
+    "dimension": "sandbox ID",
+    "scenario": "a sandbox is replaced and a command returns identical output",
+    "source": "https://www.daytona.io/docs/mcp/"
+  },
+  {
+    "provider": "Replicate",
+    "id": "prediction",
+    "workflow": "model prediction",
+    "dimension": "prediction ID",
+    "scenario": "a retry produces the same output as the first prediction",
+    "source": "https://replicate.com/docs/reference/mcp/"
+  },
+  {
+    "provider": "ElevenLabs",
+    "id": "reception",
+    "workflow": "receptionist tool call",
+    "dimension": "server connection",
+    "scenario": "two connected servers expose similarly named tools",
+    "source": "https://elevenlabs.io/docs/reception-ai/integrations/mcp-server"
+  },
+  {
+    "provider": "Agenta",
+    "id": "connection",
+    "workflow": "agent tool use",
+    "dimension": "project connection",
+    "scenario": "an agent configuration is copied to another project",
+    "source": "https://agenta.ai/docs/reference/agents/mcp-servers"
+  },
+  {
+    "provider": "LangWatch",
+    "id": "span",
+    "workflow": "agent debugging",
+    "dimension": "span ID",
+    "scenario": "a trace contains repeated calls to the same tool",
+    "source": "https://langwatch.ai/blog/debug-production-ai-agents-from-your-editor-with-mcp"
+  },
+  {
+    "provider": "Scalekit",
+    "id": "user",
+    "workflow": "Virtual MCP tool call",
+    "dimension": "user connection",
+    "scenario": "the same agent role runs a tool for two users",
+    "source": "https://docs.scalekit.com/agentkit/mcp/overview/"
+  },
+  {
+    "provider": "Bright Data",
+    "id": "group",
+    "workflow": "web data retrieval",
+    "dimension": "tool group",
+    "scenario": "two configurations expose different groups of tools",
+    "source": "https://docs.brightdata.com/ai/mcp-server/overview"
+  },
+  {
+    "provider": "Zenrows",
+    "id": "web",
+    "workflow": "web retrieval",
+    "dimension": "source URL",
+    "scenario": "two product pages return the same price",
+    "source": "https://www.zenrows.com/blog/ollama-agents-live-web-access-zenrows-mcp"
+  },
+  {
+    "provider": "ScrapingBee",
+    "id": "fetch",
+    "workflow": "search-to-page retrieval",
+    "dimension": "selected URL",
+    "scenario": "two fast_search candidates return identical text through get_page_text",
+    "source": "https://www.scrapingbee.com/documentation/remote-mcp/"
+  },
+  {
+    "provider": "Steel",
+    "id": "browser",
+    "workflow": "browser inspection",
+    "dimension": "browser session",
+    "scenario": "a fresh session opens the same URL as an earlier one",
+    "source": "https://steel.dev/blog/steel-mcp-server"
+  },
+  {
+    "provider": "Weaviate",
+    "id": "error",
+    "workflow": "permission handling",
+    "dimension": "collection",
+    "scenario": "an HTTP 200 response carries isError=true",
+    "source": "https://docs.weaviate.io/weaviate/configuration/mcp-server"
+  }
+]
