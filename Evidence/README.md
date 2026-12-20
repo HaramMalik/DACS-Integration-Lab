@@ -4,6 +4,11 @@ Choose a review question. Each page identifies its inputs, replay steps and limi
 
 | System | Review question |
 | --- | --- |
+| [Paymentwall](paymentwall/) | Can a retry credit the same purchase twice? |
+| [Civic](civic/) | Does a permitted MCP call have a matching response? |
+| [Saleor](saleor/) | Have two units of the same order line actually been fulfilled? |
+| [ShipHero](shiphero/) | Can one shipped parcel close a split order? |
+| [Didit](didit/) | Can a previous identity session satisfy a new request? |
 | [Action reviews](review/) | Which request does an observed outcome belong to? Explore 22 synthetic profiles. |
 | [Resend](resend/) | Should an agent retry an order confirmation after 24 hours? |
 | [AgentMail](agentmail/) | Which recipient’s server accepted the message? |

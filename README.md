@@ -29,6 +29,11 @@ Reproducible evidence for the [Demos Agent Commerce Standards (DACS)](https://gi
 
 | System | Review question |
 | --- | --- |
+| [Paymentwall](Evidence/paymentwall/) | Can a retry credit the same purchase twice? |
+| [Civic](Evidence/civic/) | Does a permitted MCP call have a matching response? |
+| [Saleor](Evidence/saleor/) | Have two units of the same order line actually been fulfilled? |
+| [ShipHero](Evidence/shiphero/) | Can one shipped parcel close a split order? |
+| [Didit](Evidence/didit/) | Can a previous identity session satisfy a new request? |
 | [Action reviews](Evidence/review/) | Which request does an observed outcome belong to? Explore 22 synthetic profiles. |
 | [Resend](Evidence/resend/) | Should an agent retry an order confirmation after 24 hours? |
 | [AgentMail](Evidence/agentmail/) | Which recipient’s server accepted the message? |
