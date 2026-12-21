@@ -1,0 +1,110 @@
+{
+  "body": {
+    "context": {
+      "schema": "dacs-lab.dual-observation.v1",
+      "scope": "read-only",
+      "sourceCampaign": 1,
+      "participantHash": "af1ac58fb59b878620ffda6fcaa3ce84f7269bdb00774857eaf8f1690443059f",
+      "wallet": "0x61c2261f3735f904adb090a40c37512102e7204b",
+      "collection": {
+        "type": "nft_ownership",
+        "chainId": 1,
+        "contractAddress": "0xa2d65c475c4378d6bd955fe21ef219f0199e6ba2"
+      },
+      "tokenId": "3",
+      "rule": "require-current-holder-at-both-events"
+    },
+    "registration": {
+      "stage": "registration",
+      "previous": null,
+      "started": 1797872195252,
+      "accepted": 1797872217043,
+      "chain": {
+        "block": "0x1971b21",
+        "hash": "0xdc9f4704fb5519aee93f962ce2504992050a805d2127eaecafc47d3f7a871fc5",
+        "time": 1797872195000,
+        "owner": "0x61c2261f3735f904adb090a40c37512102e7204b"
+      },
+      "attestation": {
+        "id": "ATST-E93514716C8394D2",
+        "pass": true,
+        "results": [
+          {
+            "condition": 0,
+            "label": "",
+            "type": "nft_ownership",
+            "chainId": 1,
+            "met": true,
+            "evaluatedCondition": {
+              "type": "nft_ownership",
+              "chainId": 1,
+              "contractAddress": "0xa2d65c475c4378d6bd955fe21ef219f0199e6ba2",
+              "operator": "gt",
+              "threshold": 0
+            },
+            "conditionHash": "0xa52931e927a9300586cd862362d39f74f7df7febd017688f3842f5f913ed6975",
+            "blockNumber": "0x1971b21",
+            "blockTimestamp": "2026-12-21T16:56:35.000Z"
+          }
+        ],
+        "passCount": 1,
+        "failCount": 0,
+        "attestedAt": "2026-12-21T16:56:41.007Z",
+        "expiresAt": "2026-12-21T17:26:41.007Z"
+      },
+      "sig": "C73Rqf78v3YIZ/i4TiHcx8tSarmb6UTBNE5gTUU1erDOqq/E1Se59LOmkHHfMfFbwJ2MjXjvXQx+ljbFXwnfOA==",
+      "kid": "insumer-attest-v2",
+      "pqSig": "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",
+      "pqKid": "insumer-attest-pq1"
+    },
+    "claim": {
+      "stage": "claim",
+      "previous": "0xa93b8f9de74f1cc30cc3541a04af509affa4cb2cf65bf8c298f9acb40f3bfc5d",
+      "started": 1797872232056,
+      "accepted": 1797872251415,
+      "chain": {
+        "block": "0x1971b24",
+        "hash": "0xa86a9df1fa320d34603aafb34257f2222d85a6e005c5ce1061021b85eb26c13c",
+        "time": 1797872231000,
+        "owner": "0x61c2261f3735f904adb090a40c37512102e7204b"
+      },
+      "attestation": {
+        "id": "ATST-CE82505BB11998E2",
+        "pass": true,
+        "results": [
+          {
+            "condition": 0,
+            "label": "",
+            "type": "nft_ownership",
+            "chainId": 1,
+            "met": true,
+            "evaluatedCondition": {
+              "type": "nft_ownership",
+              "chainId": 1,
+              "contractAddress": "0xa2d65c475c4378d6bd955fe21ef219f0199e6ba2",
+              "operator": "gt",
+              "threshold": 0
+            },
+            "conditionHash": "0xa52931e927a9300586cd862362d39f74f7df7febd017688f3842f5f913ed6975",
+            "blockNumber": "0x1971b24",
+            "blockTimestamp": "2026-12-21T16:57:11.000Z"
+          }
+        ],
+        "passCount": 1,
+        "failCount": 0,
+        "attestedAt": "2026-12-21T16:57:17.832Z",
+        "expiresAt": "2026-12-21T17:27:17.832Z"
+      },
+      "sig": "3+K0keND6GaGn9ieFswIe1Fen0oaAPxilo//PZ6Hc7E24f6D99DJZVEC7EFRv9OZEo1KCzBoriwXmxXUQTmFvw==",
+      "kid": "insumer-attest-v2",
+      "pqSig": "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",
+      "pqKid": "insumer-attest-pq1"
+    }
+  },
+  "signature": "4vrDTsHFbj9C3FkW9yb0Opd7+TECUu/bO8jgSErf7z6BPW0ZTrKY4yCzw8GRHVnLzBVLYiO2111l5yRapk91DA==",
+  "key": {
+    "kty": "OKP",
+    "crv": "Ed25519",
+    "x": "As2TCpvI4qs8COEnTVqKeebomqGFQm8X-SHuqthFz0E"
+  }
+}
