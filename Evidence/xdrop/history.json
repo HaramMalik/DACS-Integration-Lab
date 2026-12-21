@@ -1,0 +1,26 @@
+[
+  {
+    "event": "registrationEndsAt",
+    "utc": "2026-12-17T15:00:00.000Z",
+    "block": 26650817,
+    "blockHash": "0x02fd39deee8a18ccee3f358ed10c007bc106bc2a3a82665147b31ed94d3aece7",
+    "matched": 123,
+    "selectedMatched": 30
+  },
+  {
+    "event": "selectionPublishedAt",
+    "utc": "2026-12-17T17:17:45.212Z",
+    "block": 26651502,
+    "blockHash": "0xbd6124df8cd9e3a17c9d5b34998c2d50a3f49dbef4980675947fc10670ef8d62",
+    "matched": 123,
+    "selectedMatched": 30
+  },
+  {
+    "event": "claimDeadline",
+    "utc": "2026-12-19T15:00:00.000Z",
+    "block": 26665165,
+    "blockHash": "0xbe781e26cc0d5ae90cbedac75d550f77c799a4bb78093c4b9d43d28bb4c97085",
+    "matched": 122,
+    "selectedMatched": 30
+  }
+]
