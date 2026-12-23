@@ -1,0 +1,17 @@
+Local run on 2026-12-23 UTC against one live public preview. No Council archive or delivery service used.
+PASS | live public preview matches pinned version and canonical digest
+Reference version: v6.13-430
+Reference canonical SHA-256: 8a1e95be8fd420025ff22833c4dad4957503c591600646b23d3c5d24099d3957
+Live response SHA-256: 0f4ca7625d3e4c766bb0a817b98f0f006daa9bdc61c91e205ffbb811232b373c
+PASS | Correct v2 archive and receipt | REQUEST_FULFILLED
+PASS | Authentic prior v1 archive and receipt | OLDER_VERSION_REQUEST_OPEN
+PASS | Older archive presented with v2 receipt | ARCHIVE_DIGEST_MISMATCH
+PASS | Archive changed after receipt | ARCHIVE_DIGEST_MISMATCH
+PASS | Receipt altered after signing | INVALID_SIGNATURE
+PASS | Signature swapped from other case | INVALID_SIGNATURE
+PASS | Receipt used against another delivery | WRONG_CONTEXT
+PASS | Manifest fingerprint disagrees with reference | MANIFEST_DIGEST_MISMATCH
+8/8 checks passed.
+PASS | correct synthetic receipt binds live reference | REQUEST_FULFILLED
+PASS | older synthetic receipt binds live reference | OLDER_VERSION_REQUEST_OPEN
+11/11 checks passed (1 live reference, 8 receipt checks, 2 signed reference bindings).
