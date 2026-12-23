@@ -1,0 +1,180 @@
+{
+  "ranAt": "2026-12-23T08:43:18.626Z",
+  "transport": "HTTP loopback between separate Node processes",
+  "scope": "synthetic-file-real-http",
+  "senderPid": 9,
+  "receiverPid": 17,
+  "approvedDigest": "900cd5b3edd4bf12f7bbf1cc5eede6da15f9da47d138a0d9713a9fbe587c9752",
+  "alternateDigest": "4ac843224856a9feaa30c03f33e4ff4c821e3c024542430031e751b2660ebec6",
+  "confirmedReceiptId": "0ceddc3d-76c4-433c-974a-8c9f1d6d7033",
+  "confirmedAt": "2026-12-23T08:43:18.602Z",
+  "keys": {
+    "approver": {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "LrusCaWb0l-SFtJSWxBnC5ghal6dy0qUCDyFKU1X1rI"
+    },
+    "receiver": {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "D_GyB8JeTGnkdUUkBsevMlRnTuN5Ua2j4AwHhbTlRds"
+    }
+  },
+  "artifacts": {
+    "approved": "REFDUyBpbmRlcGVuZGVudCBoYW5kb2ZmIGRlbW8KRG9jdW1lbnQgdmVyc2lvbjogMgo=",
+    "alternate": "REFDUyBpbmRlcGVuZGVudCBoYW5kb2ZmIGRlbW8KRG9jdW1lbnQgdmVyc2lvbjogMQo="
+  },
+  "records": [
+    {
+      "name": "correct-file",
+      "approval": {
+        "body": {
+          "scope": "synthetic-file-real-http",
+          "destination": "demo-receiver",
+          "id": "540ea3b1-6d1c-4f73-b8c1-72c0b7ecad41",
+          "digest": "900cd5b3edd4bf12f7bbf1cc5eede6da15f9da47d138a0d9713a9fbe587c9752",
+          "bytes": 50,
+          "approvedAt": "2026-12-23T08:43:18.567Z"
+        },
+        "signature": "Mclw2KqqqSuN7DgqxVqXdsK9nolH8g+mk7E9Fy14ETeNj59/egxNij0ZCx/uiLivEhWiWaA9nCdEP6ABR4r4BA=="
+      },
+      "ack": {
+        "body": {
+          "scope": "synthetic-file-real-http",
+          "destination": "demo-receiver",
+          "id": "540ea3b1-6d1c-4f73-b8c1-72c0b7ecad41",
+          "digest": "900cd5b3edd4bf12f7bbf1cc5eede6da15f9da47d138a0d9713a9fbe587c9752",
+          "bytes": 50,
+          "receivedAt": "2026-12-23T08:43:18.602Z",
+          "receiptId": "0ceddc3d-76c4-433c-974a-8c9f1d6d7033"
+        },
+        "signature": "IswvLQMgVwQoGKT0egbjZomPBy2HMXi+3aPFhEwGiTtb8atHOjcmuCOhSrfHciCf9PmWlre8rlHNUERWVlDIAA=="
+      },
+      "result": "delivery-verified"
+    },
+    {
+      "name": "different-file",
+      "approval": {
+        "body": {
+          "scope": "synthetic-file-real-http",
+          "destination": "demo-receiver",
+          "id": "1c898b30-a54b-4125-b6f2-a0421fc1223c",
+          "digest": "900cd5b3edd4bf12f7bbf1cc5eede6da15f9da47d138a0d9713a9fbe587c9752",
+          "bytes": 50,
+          "approvedAt": "2026-12-23T08:43:18.614Z"
+        },
+        "signature": "NN+9374cV6KCPXdblEr8aUSoWmlgdUPLW3m9bQ4wpR+RRSEohr+hGLJm7Ey0bOUJ2gBeamf1d4MA7zGl61GHAQ=="
+      },
+      "ack": {
+        "body": {
+          "scope": "synthetic-file-real-http",
+          "destination": "demo-receiver",
+          "id": "1c898b30-a54b-4125-b6f2-a0421fc1223c",
+          "digest": "4ac843224856a9feaa30c03f33e4ff4c821e3c024542430031e751b2660ebec6",
+          "bytes": 50,
+          "receivedAt": "2026-12-23T08:43:18.618Z",
+          "receiptId": "97af4eb4-c682-46ab-a0f8-259b9801fc59"
+        },
+        "signature": "TQseBzjVMVoip2SKAH6RZL0Fl4BpMHbfVFaFwO/h7quDkx5SWhWzEVvulS8HRwhDfGJ+XXhc7fF4+F5C/gIyAQ=="
+      },
+      "result": "file-mismatch"
+    },
+    {
+      "name": "confirmation-withheld-from-verifier",
+      "approval": {
+        "body": {
+          "scope": "synthetic-file-real-http",
+          "destination": "demo-receiver",
+          "id": "987af81f-6a20-4494-9cd2-28f7ffa9d4a0",
+          "digest": "900cd5b3edd4bf12f7bbf1cc5eede6da15f9da47d138a0d9713a9fbe587c9752",
+          "bytes": 50,
+          "approvedAt": "2026-12-23T08:43:18.620Z"
+        },
+        "signature": "ZDQ9a8klD3u0Bt8tBLbwEMxdxupVTSkJCSg0E12Z4YkQe+0IOjcsWlaWxk4wkYj7fHf+0PvX6t+RdlSQoMriBg=="
+      },
+      "ack": null,
+      "result": "outcome-unknown"
+    },
+    {
+      "name": "confirmation-from-other-delivery",
+      "approval": {
+        "body": {
+          "scope": "synthetic-file-real-http",
+          "destination": "demo-receiver",
+          "id": "540ea3b1-6d1c-4f73-b8c1-72c0b7ecad41",
+          "digest": "900cd5b3edd4bf12f7bbf1cc5eede6da15f9da47d138a0d9713a9fbe587c9752",
+          "bytes": 50,
+          "approvedAt": "2026-12-23T08:43:18.567Z"
+        },
+        "signature": "Mclw2KqqqSuN7DgqxVqXdsK9nolH8g+mk7E9Fy14ETeNj59/egxNij0ZCx/uiLivEhWiWaA9nCdEP6ABR4r4BA=="
+      },
+      "ack": {
+        "body": {
+          "scope": "synthetic-file-real-http",
+          "destination": "demo-receiver",
+          "id": "1c898b30-a54b-4125-b6f2-a0421fc1223c",
+          "digest": "4ac843224856a9feaa30c03f33e4ff4c821e3c024542430031e751b2660ebec6",
+          "bytes": 50,
+          "receivedAt": "2026-12-23T08:43:18.618Z",
+          "receiptId": "97af4eb4-c682-46ab-a0f8-259b9801fc59"
+        },
+        "signature": "TQseBzjVMVoip2SKAH6RZL0Fl4BpMHbfVFaFwO/h7quDkx5SWhWzEVvulS8HRwhDfGJ+XXhc7fF4+F5C/gIyAQ=="
+      },
+      "result": "wrong-delivery"
+    },
+    {
+      "name": "untrusted-receiver-key",
+      "approval": {
+        "body": {
+          "scope": "synthetic-file-real-http",
+          "destination": "demo-receiver",
+          "id": "540ea3b1-6d1c-4f73-b8c1-72c0b7ecad41",
+          "digest": "900cd5b3edd4bf12f7bbf1cc5eede6da15f9da47d138a0d9713a9fbe587c9752",
+          "bytes": 50,
+          "approvedAt": "2026-12-23T08:43:18.567Z"
+        },
+        "signature": "Mclw2KqqqSuN7DgqxVqXdsK9nolH8g+mk7E9Fy14ETeNj59/egxNij0ZCx/uiLivEhWiWaA9nCdEP6ABR4r4BA=="
+      },
+      "ack": {
+        "body": {
+          "scope": "synthetic-file-real-http",
+          "destination": "demo-receiver",
+          "id": "540ea3b1-6d1c-4f73-b8c1-72c0b7ecad41",
+          "digest": "900cd5b3edd4bf12f7bbf1cc5eede6da15f9da47d138a0d9713a9fbe587c9752",
+          "bytes": 50,
+          "receivedAt": "2026-12-23T08:43:18.602Z",
+          "receiptId": "0ceddc3d-76c4-433c-974a-8c9f1d6d7033"
+        },
+        "signature": "xm0o2j2DV0uOHeqbTkmwx/tBZPxtB+0RUdQJM10WLY+rRMkdwv/gDKlPsfBq/HgRRs/qks/SaEpR3D1sKnI6Aw=="
+      },
+      "result": "untrusted-confirmation"
+    },
+    {
+      "name": "edited-confirmation",
+      "approval": {
+        "body": {
+          "scope": "synthetic-file-real-http",
+          "destination": "demo-receiver",
+          "id": "540ea3b1-6d1c-4f73-b8c1-72c0b7ecad41",
+          "digest": "900cd5b3edd4bf12f7bbf1cc5eede6da15f9da47d138a0d9713a9fbe587c9752",
+          "bytes": 50,
+          "approvedAt": "2026-12-23T08:43:18.567Z"
+        },
+        "signature": "Mclw2KqqqSuN7DgqxVqXdsK9nolH8g+mk7E9Fy14ETeNj59/egxNij0ZCx/uiLivEhWiWaA9nCdEP6ABR4r4BA=="
+      },
+      "ack": {
+        "body": {
+          "scope": "synthetic-file-real-http",
+          "destination": "demo-receiver",
+          "id": "540ea3b1-6d1c-4f73-b8c1-72c0b7ecad41",
+          "digest": "900cd5b3edd4bf12f7bbf1cc5eede6da15f9da47d138a0d9713a9fbe587c9752",
+          "bytes": 0,
+          "receivedAt": "2026-12-23T08:43:18.602Z",
+          "receiptId": "0ceddc3d-76c4-433c-974a-8c9f1d6d7033"
+        },
+        "signature": "IswvLQMgVwQoGKT0egbjZomPBy2HMXi+3aPFhEwGiTtb8atHOjcmuCOhSrfHciCf9PmWlre8rlHNUERWVlDIAA=="
+      },
+      "result": "untrusted-confirmation"
+    }
+  ]
+}
