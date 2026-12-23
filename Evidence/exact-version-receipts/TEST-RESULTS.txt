@@ -1,0 +1,9 @@
+PASS | Correct v2 archive and receipt | REQUEST_FULFILLED
+PASS | Authentic prior v1 archive and receipt | OLDER_VERSION_REQUEST_OPEN
+PASS | Older archive presented with v2 receipt | ARCHIVE_DIGEST_MISMATCH
+PASS | Archive changed after receipt | ARCHIVE_DIGEST_MISMATCH
+PASS | Receipt altered after signing | INVALID_SIGNATURE
+PASS | Signature swapped from other case | INVALID_SIGNATURE
+PASS | Receipt used against another delivery | WRONG_CONTEXT
+PASS | Manifest fingerprint disagrees with reference | MANIFEST_DIGEST_MISMATCH
+8/8 checks passed.
