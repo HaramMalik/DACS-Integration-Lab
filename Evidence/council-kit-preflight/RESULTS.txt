@@ -1,0 +1,22 @@
+Council ZIP / DACS Lab preflight
+Council source: https://huggingface.co/datasets/csoai/gspc-board/resolve/7f3225fb972ed87c0c8ce7d00a03a62e5072acdb/examples/release-record-replay-v1/release-record-replay-kit.zip
+Pinned DACS verifier: https://github.com/HaramMalik/DACS-Integration-Lab/blob/5dd3331b2e6107a6514feb589c3ddf79ca547668/Evidence/exact-version-receipts/verify.py
+Scope: exact public Council ZIP used as a local v2 fixture, with our own synthetic v1 control.
+No Council v1 archive was used, and Council did not sign our receipts. This is not the joint comparison.
+Archive was read as data. No Council scripts were run during this preflight. No external write, payment, production access or data.
+Disposable local key used only for these receipts; private key deleted. Not an agreed joint-test key.
+Local receiver public-key fingerprint (SHA-256 of DER SPKI): 5fd2a762ad39b64274d9b30d872d9e193c30ce79329c8056c6bccc5b7182c6d6
+
+PASS | Council ZIP fingerprint | 76a0342ff59fc20b885c15955d6d6c113425a77f0475374785a89c816307f0ce
+PASS | Council raw manifest fingerprint | 6f957e8f0a094cf3be5bc0f4667da98e6dbd9981ec4aa21f39975cd7ecf814a8
+PASS | Council manifest file count and integrity | 13
+PASS | Exact Council ZIP, locally labeled v2 | REQUEST_FULFILLED
+PASS | Lab synthetic v1 with its own valid receipt | OLDER_VERSION_REQUEST_OPEN
+PASS | Lab synthetic v1 paired with v2 receipt | ARCHIVE_DIGEST_MISMATCH
+PASS | Exact ZIP with appended bytes | ARCHIVE_DIGEST_MISMATCH
+PASS | Receipt edited after signing | INVALID_SIGNATURE
+PASS | Signature from different case | INVALID_SIGNATURE
+PASS | Receipt used for another request context | WRONG_CONTEXT
+PASS | Archive correct but independently pinned manifest wrong | MANIFEST_DIGEST_MISMATCH
+
+11/11 checks passed.
