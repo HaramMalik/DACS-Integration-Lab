@@ -1,10 +1,10 @@
-name: Integration request
-description: Propose one agent workflow using synthetic information only.
+name: Public lab example or technical question
+description: Ask for public technical review using synthetic information only.
 title: "[Integration] "
 body:
   - type: markdown
     attributes:
-      value: "This issue is public. Use synthetic data only. Keep customer data, wallet details, private links and credentials out of it."
+      value: "This issue is public. Use synthetic data only. Keep customer data, wallet details, private links and credentials out of it. For a private paid integration inquiry, email malik@kynesys.xyz with the subject DACS integration request [GitHub]."
   - type: textarea
     id: workflow
     attributes:
