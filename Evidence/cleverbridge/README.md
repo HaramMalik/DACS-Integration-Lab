@@ -1,0 +1,9 @@
+# Cleverbridge reason-code evidence replay
+
+Independent DACS Integration Lab exercise. All 24 [Cleverbridge reimbursement reason codes](https://dev.cleverbridge.com/reference/reimbursement-reason) were mapped to hypothetical source records and tested offline. **144/144 synthetic checks passed** (six per reason code). The public reason codes are not a list of open Cleverbridge defects or card-network dispute criteria. The source roles, policy predicates, inputs and results are Lab assumptions and are not Cleverbridge requirements.
+
+Reproduce: `python3 -B full_replay.py` with Python 3 and OpenSSL 3. The existing [Lab verifier](https://github.com/HaramMalik/DACS-Integration-Lab/blob/5dd3331b2e6107a6514feb589c3ddf79ca547668/Evidence/exact-version-receipts/verify.py) supplies signature and encoding helpers; the evidence envelope and reason rules in this exercise are Lab-specific, not DACS conformance claims. Each case tests supporting and contrary evidence, absent evidence, an unrelated purchase, an unauthorized source role and incomplete evidence. Disposable test keys stay local during each run. The numbered purchase IDs are synthetic.
+
+Open [the reason matrix](reason-matrix.csv) for evidence boundaries, [individual outcomes](scenario-results.csv), and [the observed run](RESULTS.txt). The replay verifies the attribution and matching of evidence and applies hypothetical predicates. It does not establish fraud, tax entitlement, physical damage, legal liability, refunds or the truth of an external observation. For UnknownReason, a verified triage note still leaves the reason unresolved.
+
+No live Cleverbridge calls, order, dispute, network settlement, or outreach was performed. Next: use one authorized merchant test order or redacted case to compare DACS with their actual evidence workflow.

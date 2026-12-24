@@ -1,0 +1,25 @@
+reason_code,test_source_role,hypothetical_source_record,supporting_verdict,counter_verdict,limit
+CancelledButShipped,merchant_ledger,cancellation and dispatch timestamps,cancelled_then_shipped_unpaid,not_cancelled_then_shipped_unpaid,Requires an authoritative dispatch/ledger record; not a refund decision.
+CantDownload,delivery_service,access trace for checkout entitlement,access_denial_recorded,access_denial_not_recorded,A returned error does not identify its cause.
+ClientSupportAvailability,customer_support,support case response and agreed deadline,late_support_response_recorded,late_support_response_not_recorded,Timing does not decide satisfaction or service quality.
+CustomerError,buyer,buyer statement linked to this purchase,buyer_reports_mistake,buyer_does_not_report_mistake,A statement is not independent proof of intent.
+CustomerSatisfactionIssue,delivery_service,promised and acknowledged electronic delivery time,late_electronic_delivery_recorded,late_electronic_delivery_not_recorded,"Measures documented timing, not satisfaction."
+DamagedProduct,inspector,item-specific condition inspection,inspector_reports_damage,inspector_reports_no_damage,Receipt does not observe physical condition.
+DelayedShipping,carrier,dispatch scan and promised dispatch time,late_dispatch_recorded,late_dispatch_not_recorded,Dispatch is not delivery.
+DeliveryMissing,carrier,final carrier status for the matched parcel,carrier_reports_not_delivered,carrier_reports_delivered,Missing records are not evidence of non-delivery.
+DownloadFailed,delivery_service,completed transfer diagnostic,failed_transfer_recorded,failed_transfer_not_recorded,Does not identify the underlying outage or cause.
+DuplicateOrder,payment_processor,intent plus independently confirmed distinct settlements,more_settlements_than_approved,no_excess_settlement_recorded,A duplicated notice is not a duplicated payment.
+Fraud,risk_reviewer,independent risk case outcome,external_risk_escalation_recorded,external_risk_escalation_not_recorded,Never determines fraud or authenticates a person.
+InstallationFailed,installer,installation diagnostic for the intended build,installer_reports_failure,installer_reports_success,Does not diagnose or fix installation.
+MatchPromotionalPrice,merchant_ledger,agreed eligible promotion and invoice amount,promotion_amount_mismatch,promotion_amount_matches,"Eligibility must come from the merchant, not DACS."
+MissingItemsFromOrder,merchant_ledger,agreed and invoiced line identifiers,invoice_line_missing,invoice_lines_present,Uses the published invoice description; not parcel proof.
+NeverReceived,receiver,receiver statement for the matched digital order,receiver_reports_not_received,receiver_acknowledges_receipt,"An unreturned acknowledgment is unresolved, not a denial."
+OrderByMistake,buyer,buyer statement linked to this purchase,buyer_reports_mistake,buyer_does_not_report_mistake,Does not independently establish intent.
+OrderedWithoutPermission,approval_reviewer,recorded approval bound to charged product,purchase_outside_recorded_approval,purchase_matches_recorded_approval,A matching approval is not proof of a human's consent.
+OrderProcessingError,merchant_ledger,processor job result for the matched purchase,processing_error_recorded,processing_error_not_recorded,Does not decide vendor fault or root cause.
+Price,merchant_ledger,agreed and charged price and currency,price_or_currency_mismatch,price_and_currency_match,Does not determine refund policy.
+TaxExempt,tax_reviewer,external exemption decision and invoice tax,tax_charged_despite_recorded_exemption,no_tax_charged_for_recorded_exemption,Does not decide legal eligibility.
+TechnicalIssue,delivery_service,endpoint diagnostic for the case,service_failure_recorded,service_failure_not_recorded,Does not establish cause or remedy.
+UndeliverableAddress,customer_support,customer feedback linked to the product,customer_dissatisfaction_recorded,customer_dissatisfaction_not_recorded,"Uses published description, not the misleading code name."
+UnknownReason,customer_support,triage note without a supported reason,reason_unresolved,reason_unresolved,No reason inferred from a valid signature.
+WrongProduct,approval_reviewer,approved SKU compared to what the order contains,order_sku_differs_from_approval,order_sku_matches_approval,Does not infer regret if the buyer approved the wrong product.

@@ -1,0 +1,25 @@
+CancelledButShipped: 6/6 | cancelled_then_shipped_unpaid | limit: Requires an authoritative dispatch/ledger record; not a refund decision.
+CantDownload: 6/6 | access_denial_recorded | limit: A returned error does not identify its cause.
+ClientSupportAvailability: 6/6 | late_support_response_recorded | limit: Timing does not decide satisfaction or service quality.
+CustomerError: 6/6 | buyer_reports_mistake | limit: A statement is not independent proof of intent.
+CustomerSatisfactionIssue: 6/6 | late_electronic_delivery_recorded | limit: Measures documented timing, not satisfaction.
+DamagedProduct: 6/6 | inspector_reports_damage | limit: Receipt does not observe physical condition.
+DelayedShipping: 6/6 | late_dispatch_recorded | limit: Dispatch is not delivery.
+DeliveryMissing: 6/6 | carrier_reports_not_delivered | limit: Missing records are not evidence of non-delivery.
+DownloadFailed: 6/6 | failed_transfer_recorded | limit: Does not identify the underlying outage or cause.
+DuplicateOrder: 6/6 | more_settlements_than_approved | limit: A duplicated notice is not a duplicated payment.
+Fraud: 6/6 | external_risk_escalation_recorded | limit: Never determines fraud or authenticates a person.
+InstallationFailed: 6/6 | installer_reports_failure | limit: Does not diagnose or fix installation.
+MatchPromotionalPrice: 6/6 | promotion_amount_mismatch | limit: Eligibility must come from the merchant, not DACS.
+MissingItemsFromOrder: 6/6 | invoice_line_missing | limit: Uses the published invoice description; not parcel proof.
+NeverReceived: 6/6 | receiver_reports_not_received | limit: An unreturned acknowledgment is unresolved, not a denial.
+OrderByMistake: 6/6 | buyer_reports_mistake | limit: Does not independently establish intent.
+OrderedWithoutPermission: 6/6 | purchase_outside_recorded_approval | limit: A matching approval is not proof of a human's consent.
+OrderProcessingError: 6/6 | processing_error_recorded | limit: Does not decide vendor fault or root cause.
+Price: 6/6 | price_or_currency_mismatch | limit: Does not determine refund policy.
+TaxExempt: 6/6 | tax_charged_despite_recorded_exemption | limit: Does not decide legal eligibility.
+TechnicalIssue: 6/6 | service_failure_recorded | limit: Does not establish cause or remedy.
+UndeliverableAddress: 6/6 | customer_dissatisfaction_recorded | limit: Uses published description, not the misleading code name.
+UnknownReason: 6/6 | reason_unresolved | limit: No reason inferred from a valid signature.
+WrongProduct: 6/6 | order_sku_differs_from_approval | limit: Does not infer regret if the buyer approved the wrong product.
+144/144 synthetic checks passed across 24 reason codes.
