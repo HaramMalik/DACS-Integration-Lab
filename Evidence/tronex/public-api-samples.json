@@ -1,0 +1,25 @@
+{
+  "source": "https://tronxenergy.com/api",
+  "estimate": {
+    "data": [
+      {
+        "address": "TVVX6svz6vXGVACeH9jNMk5M3dH5SvcT71",
+        "need_energy": 65000
+      },
+      {
+        "address": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
+        "need_energy": 130000
+      }
+    ]
+  },
+  "rental": {
+    "days": "1h",
+    "volume": 65000,
+    "price": null,
+    "summa": null,
+    "target": "TVVX6svz6vXGVACeH9jNMk5M3dH5SvcT71",
+    "order_id": 123456,
+    "status": "Pending",
+    "txid": "8a2b3c4d5e6f…"
+  }
+}
