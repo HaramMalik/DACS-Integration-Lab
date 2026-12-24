@@ -1,4 +1,4 @@
-# Cleverbridge reason-code evidence replay
+<h1><img src="receipt-icon.svg" width="28" height="28" alt="" /> Cleverbridge reason-code evidence replay</h1>
 
 Independent DACS Integration Lab exercise. All 24 [Cleverbridge reimbursement reason codes](https://dev.cleverbridge.com/reference/reimbursement-reason) were mapped to hypothetical source records and tested offline. **144/144 synthetic checks passed** (six per reason code). The public reason codes are not a list of open Cleverbridge defects or card-network dispute criteria. The source roles, policy predicates, inputs and results are Lab assumptions and are not Cleverbridge requirements.
 
