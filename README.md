@@ -1,6 +1,6 @@
-[![Demos Network homepage showing the five stages of agentic commerce](docs/demos-network.webp)](https://demos.sh)
+![Demos Network homepage showing the five stages of agentic commerce](docs/demos-network.webp)
 
-<sub>Image from [Demos Network](https://demos.sh). The receipt shown is illustrative.</sub>
+<sub>Image from Demos Network. The receipt shown is illustrative.</sub>
 
 [![Public evidence checks](https://github.com/HaramMalik/DACS-Integration-Lab/actions/workflows/replay.yml/badge.svg?branch=main)](https://github.com/HaramMalik/DACS-Integration-Lab/actions/workflows/replay.yml)
 [![DACS v0.1](https://img.shields.io/badge/DACS-v0.1-2B36D9)](docs/standard.md)
@@ -11,11 +11,11 @@
 
 **Can an independent reviewer tell whether an agent carried out the exact action a customer approved?**
 
-The Lab applies the [Demos Agent Commerce Standards (DACS)](https://github.com/DACS-Agent-commerce/DACS-Standard) to real and simulated workflows. It shows how to compare an agreement with a payment record or a delivery confirmation, and when the evidence still leaves an order open.
+The Lab uses DACS to check real and simulated transactions. It compares the approved order with payment and delivery records to show what happened and which questions remain open.
 
-**Maintained by [Haram Malik](https://github.com/HaramMalik)** · AI Infrastructure Architect at [Demos Network](https://demos.sh) · [Email](mailto:malik@kynesys.xyz) · [LinkedIn](https://www.linkedin.com/in/harammalik/)
+**Maintained by [Haram Malik](https://github.com/HaramMalik)** · AI Infrastructure Architect at Demos Network · [Email](mailto:malik@kynesys.xyz) · [LinkedIn](https://www.linkedin.com/in/harammalik/)
 
-[Official DACS standard](https://github.com/DACS-Agent-commerce/DACS-Standard) · [Demos Network](https://demos.sh) · [Architecture](docs/architecture.md) · [Roadmap](docs/roadmap.md) · [Changes](CHANGELOG.md)
+[Architecture](docs/architecture.md) · [Roadmap](docs/roadmap.md) · [Changes](CHANGELOG.md)
 
 ## Start here
 
@@ -87,4 +87,4 @@ The [synthetic test](docs/results.txt) assumes trusted inputs. A receipt for ano
 
 [Engineering services](Portfolio/SERVICES.md) · [Commercial scope](Portfolio/COMMERCIAL.md) · [Contributing](CONTRIBUTING.md) · [Security reports](Portfolio/SECURITY.md)
 
-The [MIT license](LICENSE) excludes the Demos website screenshot and branding. The upstream fixture has its [own MIT notice](fixtures/LICENSE).
+[MIT License](LICENSE)
