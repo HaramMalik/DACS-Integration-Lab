@@ -4,8 +4,8 @@ Start with one action. For example, an agent is authorized to deliver order 1 to
 
 | Stage | Evidence needed to advance |
 | --- | --- |
-| Local replay | Compare the output with the [published results](lifecycle.txt) at a specific commit. |
-| External review | A reviewer reproduces the result or documents a discrepancy. |
+| Recorded evidence | Inspect the [published results](lifecycle.txt) for this case. |
+| External review | A reviewer checks the published scope and identifies any evidence still needed. |
 | Discovery | Identify who owns the workflow, what decision the evidence supports and which records are available. |
 | Pilot agreement | Both sides confirm the owner, test scope, allowed data, pass criteria and review date in writing. |
 | Integration | Reconcile a permitted test run with an independent observation and record unresolved cases. |

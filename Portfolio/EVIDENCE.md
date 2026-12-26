@@ -2,6 +2,8 @@
 
 [Overview](README.md) · [Discuss an integration](SERVICES.md)
 
+[Lifecycle output](../docs/lifecycle.txt) · [InsumerAPI results](../Evidence/insumerapi/live/results.txt) · [Council preflight results](../Evidence/council-kit-preflight/RESULTS.txt)
+
 ## Signed commerce records
 
 At revision `584d8a84a16e4dfa534aaddc808c2a68ad552cc7`, the legacy offline fixture passed five hash checks and seven top-level signature checks. The replay rejected a missing stage, reordered stages, a wrong signing domain, an edited amount, an altered bundle with a recalculated hash and a repeated signer.

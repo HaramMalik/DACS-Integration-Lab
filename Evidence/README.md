@@ -1,6 +1,6 @@
 # Evidence
 
-Choose a review question. Each page identifies its inputs, replay steps and limits. Profile images link to the respective GitHub accounts for identification only. These independent tests imply no endorsement or production adoption.
+Independent observations and synthetic examples. Provider names identify test subjects. No customer relationship or endorsement is implied.
 
 | System | Review question |
 | --- | --- |
@@ -18,5 +18,10 @@ Choose a review question. Each page identifies its inputs, replay steps and limi
 | [Cryptorefills](cryptorefills/) | Can the merchant receipt be checked against the session? |
 | [InsumerAPI](insumerapi/) | Was the attestation valid at order time? |
 | [Zapier](zapier/) | Was a scheduled Slack post observed? |
+| [Linear](linear-live-mcp/) | Did a retry cause a second status transition? |
+| [Council](council-kit-preflight/) | Was the requested version received? |
+| [Cleverbridge](cleverbridge/) | Which reimbursement records are still missing? |
+| [Tronex](tronex/) | Do the debit and delivery refer to the same order? |
+| [XDrop](xdrop/) | Did the same token match at both historical observations? |
 
-[Signed lifecycle](../fixtures/lifecycle.json) · [Expected results](../docs/lifecycle.txt) · [Verification boundaries](../docs/standard.md)
+[Lifecycle outcomes](../docs/lifecycle.txt) · [Scope](../Portfolio/EVIDENCE.md)

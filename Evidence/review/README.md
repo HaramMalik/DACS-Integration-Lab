@@ -1,6 +1,6 @@
 # Reviewing agent actions
 
-These independent synthetic profiles share one comparison rule. Each checks seven scenarios against a trusted mapping. They are not provider adapters. [Replay](replay.py) · [Tests](../../tests/test_action_review.py)
+22 synthetic profiles test seven scenarios each. The expected mapping is trusted. The examples show how to distinguish confirmed, unrelated and incomplete observations.
 
 | System | Review question |
 | --- | --- |
@@ -26,3 +26,5 @@ These independent synthetic profiles share one comparison rule. Each checks seve
 | [ClickSend](../clicksend/) | If an agent submits two texts, can it show which message has a delivery receipt instead of relying on the batch response? |
 | [Windmill](../windmill/) | When an agent retries a flow, can a reviewer identify which parent run produced a successful sub-job? |
 | [PostGrid](../postgrid/) | When two certified letters go to one address, can a reviewer trace a carrier update to the correct mail order? |
+
+[Evidence index](../../Evidence/README.md) · [Private engineering](../../Portfolio/SERVICES.md)

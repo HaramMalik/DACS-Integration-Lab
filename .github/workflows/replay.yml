@@ -1,28 +1,27 @@
-name: DACS lab checks
+name: Public evidence checks
 on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  replay:
+  review:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: python3 Evidence/receipt.py
-      - run: python3 -m unittest discover -s tests -v
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-      - name: Check signed lifecycle and expected decisions
+      - name: Check published files and relative links
         run: |
-          node Evidence/lifecycle.mjs > "$RUNNER_TEMP/lifecycle.txt"
-          diff -u docs/lifecycle.txt "$RUNNER_TEMP/lifecycle.txt"
-      - name: Replay offline application evidence
-        shell: bash
-        run: |
-          set -eo pipefail
-          node Evidence/insumerapi/verify.mjs | diff -u Evidence/insumerapi/results.txt -
-          node Evidence/zapier/replay.mjs | diff -u Evidence/zapier/results.json -
-          node Evidence/zapier/scheduled.mjs | diff -u Evidence/zapier/scheduled.txt -
-          node Evidence/insumerapi/live/replay.mjs | diff -u Evidence/insumerapi/live/results.txt -
+          python3 - <<'CHECK'
+          import pathlib, re, subprocess
+          root = pathlib.Path.cwd()
+          for name in subprocess.check_output(['git','ls-files','-z']).decode().split(chr(0))[:-1]:
+              p = pathlib.Path(name)
+              if p.suffix not in {'.md','.txt','.png','.webp','.csv'} and name not in {'.gitignore','.gitattributes','.github/ISSUE_TEMPLATE/integration.yml','.github/workflows/replay.yml','Evidence/zapier/results.json','examples','LICENSE','fixtures/LICENSE','Evidence/cleverbridge/LICENSE','Evidence/cryptorefills/LICENSE-upstream-vectors'}:
+                  raise SystemExit('Unapproved file type: '+name)
+              if p.suffix == '.md':
+                  for link in re.findall(r'\]\(([^)]+)\)',p.read_text()):
+                      if link.startswith(('https://','http://','mailto:','#')): continue
+                      dest = (p.parent/link.split('#')[0]).resolve()
+                      if not dest.is_relative_to(root) or not dest.exists():
+                          raise SystemExit(f'{name} missing {link}')
+          CHECK

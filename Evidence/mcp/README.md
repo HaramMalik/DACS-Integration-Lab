@@ -1,8 +1,6 @@
 # Reviewing MCP tool results
 
-Can a second reviewer link the observed output to the intended tool call? These 20 independent application profiles use one offline comparison and 11 shared cases. They are synthetic scenarios, not live provider integrations.
-
-The [MCP message rules](https://modelcontextprotocol.io/specification/2025-11-25/basic) and [tool specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) inform the request and response shapes. The lab adds a trusted session, scope and expected output. It requires explicit success in the normalized result and compares only the fields shown in the [code](replay.py). It does not authenticate inputs, validate complete wire messages, settle payments or verify downstream effects.
+20 synthetic profiles examine whether a result belongs to the requested tool call. Each uses 11 shared scenarios. Matching records do not establish authentication or downstream delivery.
 
 | Product | Review question |
 | --- | --- |
@@ -27,4 +25,4 @@ The [MCP message rules](https://modelcontextprotocol.io/specification/2025-11-25
 | [SerpApi](serpapi/) | When an agent uses one search tool across engines, can a reviewer identify which engine returned the cited result? |
 | [ScrapeGraphAI](scrapegraphai/) | If an agent extracts pricing from several pages, how can a reviewer spot a row attributed to the wrong source? |
 
-Run `python3 Evidence/mcp/replay.py` from the repository root. [Tests](../../tests/test_mcp_profiles.py) · [DACS standard](https://github.com/DACS-Agent-commerce/DACS-Standard)
+[Evidence index](../../Evidence/README.md) · [Private engineering](../../Portfolio/SERVICES.md)

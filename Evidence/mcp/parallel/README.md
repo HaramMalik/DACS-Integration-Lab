@@ -1,21 +1,10 @@
-<a href="https://github.com/parallel-web"><img align="right" src="https://avatars.githubusercontent.com/u/210743255?v=4" width="68" alt="Parallel on GitHub"></a>
-
 # Parallel · research task attribution
 
 **If two research tasks finish out of order, can an agent show which result belongs to the original brief?**
 
 An answer associated with a different task failed even when the tool name matched.
 
-[Product reference](https://parallel.ai/mcp) · [Synthetic profile](../profiles.json) · [Comparison code](../replay.py) · [Expected decisions](../../../tests/test_mcp_profiles.py)
-
-## Reproduce the review
-
-From the lab root with Python 3.10 or later:
-
-```sh
-python3 Evidence/mcp/replay.py parallel
-python3 -m unittest discover -s tests -p test_mcp_profiles.py -v
-```
+Independent synthetic review. These decisions assume trusted inputs and do not establish a live provider action. [Product reference](https://parallel.ai/mcp)
 
 | Observation | Local decision |
 | --- | --- |
@@ -25,10 +14,4 @@ python3 -m unittest discover -s tests -p test_mcp_profiles.py -v
 | Protocol or tool error | Keep the error distinct from success |
 | Different output, including after a match | Flag for review |
 
-## Scope and pilot
-
-The lab models **web_research** using a synthetic research task reference and a trusted expected result. These are local labels. The [shared MCP comparison](../) uses the same eleven scenarios for each profile. No live Parallel service was tested. The result cannot establish authentication, billability, delivery or a product defect.
-
-A pilot would map one redacted exchange, swap the research task reference, and compare two reviewers’ decisions and review time. The [signed DACS replay](../../lifecycle.mjs) uses separate records.
-
-<sub>Profile image from [Parallel on GitHub](https://github.com/parallel-web). Independent work, no endorsement implied.</sub>
+[Evidence index](../../../Evidence/README.md) · [Private engineering](../../../Portfolio/SERVICES.md)

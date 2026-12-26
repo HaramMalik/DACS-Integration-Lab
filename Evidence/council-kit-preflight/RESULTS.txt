@@ -1,6 +1,5 @@
 Council ZIP / DACS Lab preflight
 Council source: https://huggingface.co/datasets/csoai/gspc-board/resolve/7f3225fb972ed87c0c8ce7d00a03a62e5072acdb/examples/release-record-replay-v1/release-record-replay-kit.zip
-Pinned DACS verifier: https://github.com/HaramMalik/DACS-Integration-Lab/blob/5dd3331b2e6107a6514feb589c3ddf79ca547668/Evidence/exact-version-receipts/verify.py
 Scope: exact public Council ZIP used as a local v2 fixture, with our own synthetic v1 control.
 No Council v1 archive was used, and Council did not sign our receipts. This is not the joint comparison.
 Archive was read as data. No Council scripts were run during this preflight. No external write, payment, production access or data.

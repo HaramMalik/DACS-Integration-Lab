@@ -1,27 +1,17 @@
-# Evidence model
+# From authorization to a reviewable outcome
 
-The lab explores a question relevant to DACS-5 verification. Can a downstream reviewer distinguish a service report from an independent observation? The tuples here are local teaching data, not a proposed wire format.
+[Overview](../README.md) · [Evidence](../Portfolio/EVIDENCE.md)
 
-```mermaid
-flowchart LR
-    A[Approval] --> C{Request matches?}
-    B[Requested action] --> C
-    C -->|No| D[Outside approval]
-    C -->|Yes| E[Compare records]
-    F[Service report] --> E
-    G[Separate observation] --> E
-    E --> H[Review outcome]
-```
+1. Identify who can approve the action and verify their role.
+2. Check the source, freshness and applicability of each condition.
+3. Bind the agreement to the request, counterparty, destination and amount.
+4. Compare a separately obtained observation with those terms. Payment requires evidence from the relevant rail and an agreed finality rule.
+5. Report whether the records match, conflict or leave the action unresolved.
 
-Each tuple contains an order identifier and destination identifier. A missing record is represented by Python's None. IDs are compared exactly. The same destination on a different order cannot establish a match.
+## Example decision
 
-1. Reject a missing or malformed approval or a request outside its scope.
-2. If the service report is missing, return unresolved when both records are absent. A separate observation without its corresponding report is inconsistent under this local policy.
-3. Flag a report that differs from the approval. A matching report alone remains reported only.
-4. Compare the observation with the approved pair. Agreement produces a simulated match.
+A customer approves order A for 2500 cents. A provider record shows order B for 2500 cents. Even when the amount matches, order A stays open. A matching but pending payment also stays open.
 
-## Trust assumptions
+## Production readiness
 
-An independent observation must come from a separate trusted source. This exercise supplies all inputs locally, so it demonstrates comparison only. A reviewer cannot infer authenticity, actual delivery, payment settlement or DACS conformance from these results.
-
-A real pilot would need authenticated records, a stable operation identifier, a defined time window, explicit retry handling and a review of what data may leave the source system.
+A live implementation needs authorized identities, reliable record retrieval, independently sourced observations, confidential coordination and settlement finality. Agree on retention, incident handling, retry behavior and reviewer access before deployment. Keep sensitive terms off public ledgers. Even commitments can reveal patterns, so review metadata before anchoring.

@@ -1,21 +1,10 @@
-<a href="https://github.com/tavily-ai"><img align="right" src="https://avatars.githubusercontent.com/u/170207473?v=4" width="68" alt="Tavily on GitHub"></a>
-
 # Tavily · source evidence for agent extractions
 
 **When a search leads to extraction, can a reviewer tell whether the cited page produced the actual result?**
 
 A different source URL failed the comparison, and changed result content triggered review.
 
-[Product reference](https://docs.tavily.com/) · [Synthetic profile](../profiles.json) · [Comparison code](../replay.py) · [Expected decisions](../../../tests/test_mcp_profiles.py)
-
-## Reproduce the review
-
-From the lab root with Python 3.10 or later:
-
-```sh
-python3 Evidence/mcp/replay.py tavily
-python3 -m unittest discover -s tests -p test_mcp_profiles.py -v
-```
+Independent synthetic review. These decisions assume trusted inputs and do not establish a live provider action. [Product reference](https://docs.tavily.com/)
 
 | Observation | Local decision |
 | --- | --- |
@@ -25,10 +14,4 @@ python3 -m unittest discover -s tests -p test_mcp_profiles.py -v
 | Protocol or tool error | Keep the error distinct from success |
 | Different output, including after a match | Flag for review |
 
-## Scope and pilot
-
-The lab models **page extraction** using a synthetic source URL reference and a trusted expected result. These are local labels. The [shared MCP comparison](../) uses the same eleven scenarios for each profile. No live Tavily service was tested. The result cannot establish authentication, billability, delivery or a product defect.
-
-A pilot would map one redacted exchange, swap the source URL reference, and compare two reviewers’ decisions and review time. The [signed DACS replay](../../lifecycle.mjs) uses separate records.
-
-<sub>Profile image from [Tavily on GitHub](https://github.com/tavily-ai). Independent work, no endorsement implied.</sub>
+[Evidence index](../../../Evidence/README.md) · [Private engineering](../../../Portfolio/SERVICES.md)
