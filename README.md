@@ -1,3 +1,15 @@
+# DACS Integration Lab
+
+**Can your team prove that an agent executed the exact action a customer approved?**
+
+[Review selected results](Portfolio/README.md) · [Scope a paid pilot](Portfolio/SERVICES.md) · [Contact Haram Malik](mailto:malik@kynesys.xyz?subject=DACS%20private%20pilot)
+
+Bring one synthetic workflow and one result that should fail. A private engagement can test whether the evidence matches the approved action, flag mismatches and identify what remains unresolved.
+
+[Commercial scope](Portfolio/COMMERCIAL.md) · [Architecture](Portfolio/ARCHITECTURE.md) · [Security reports](Portfolio/SECURITY.md)
+
+## Technical reference archive
+
 [![Demos Network homepage showing the five stages of agentic commerce](docs/demos-network.webp)](https://demos.sh)
 
 <sub>Image from [Demos Network](https://demos.sh). The on-chain receipt shown belongs to the website illustration. This lab runs offline.</sub>
@@ -7,7 +19,6 @@
 [![Prototype](https://img.shields.io/badge/maturity-prototype-FF4808)](docs/roadmap.md)
 [![MIT](https://img.shields.io/badge/license-MIT-14172E)](LICENSE)
 
-# DACS Integration Lab
 
 Reproducible evidence for the [Demos Agent Commerce Standards (DACS)](https://github.com/DACS-Agent-commerce/DACS-Standard). Run an offline verification, inspect cryptographic receipts and learn what evidence a live settlement would require.
 
