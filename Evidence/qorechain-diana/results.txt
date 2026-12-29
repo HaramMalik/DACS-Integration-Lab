@@ -1,0 +1,21 @@
+DACS-1 Listing hash OK | Ed25519 signatures: 1
+DACS-2 CompositeVerificationRecord hash OK | Ed25519 signatures: 1
+DACS-3 AgreementDocument hash OK | Ed25519 signatures: 2
+DACS-4 SettlementEvidence hash OK | Ed25519 signatures: 1
+DACS-5 AttestationBundle hash OK | Ed25519 signatures: 2
+Rejected: missing stage
+Rejected: reordered stages
+Rejected: wrong signing domain
+Rejected: modified payment amount
+Rejected: modified bundle with recalculated hash
+Rejected: same signer repeated
+Unsigned MsgSend body decoded: 219 bytes. Memo: 83 / 256 bytes
+dacs-lab:v1:sha256:ffd1956f2e90703ac914168214461a245bc8a96dda52dd1340eec7cc55d07e0b
+Unsigned body SHA-256 (not a transaction ID): 1f0bf8b9120d1150378fbedf38e5edd0558628cc82209cf08f11ec82bb4309be
+Rejected: different commitment
+Rejected: different recipient
+Rejected: missing memo
+Rejected: duplicate memo
+Rejected: truncation
+Transport replay PASS. No network transaction.
+Optional detached lab signature verified: 4627 bytes. Changed statement and changed signature rejected.

@@ -16,7 +16,7 @@ jobs:
           root = pathlib.Path.cwd()
           for name in subprocess.check_output(['git','ls-files','-z']).decode().split(chr(0))[:-1]:
               p = pathlib.Path(name)
-              if p.suffix not in {'.md','.txt','.png','.webp','.csv'} and name not in {'.gitignore','.gitattributes','.github/ISSUE_TEMPLATE/integration.yml','.github/workflows/replay.yml','Evidence/zapier/results.json','examples','LICENSE','fixtures/LICENSE','Evidence/cleverbridge/LICENSE','Evidence/cryptorefills/LICENSE-upstream-vectors'}:
+              if p.suffix not in {'.md','.txt','.png','.webp','.csv'} and name not in {'.gitignore','.gitattributes','.github/ISSUE_TEMPLATE/integration.yml','.github/workflows/replay.yml','Evidence/zapier/results.json','examples','LICENSE','fixtures/LICENSE','Evidence/cleverbridge/LICENSE','Evidence/cryptorefills/LICENSE-upstream-vectors','Evidence/qorechain-diana/SHA256SUMS','Evidence/qorechain-diana/cosmos-check.cjs','Evidence/qorechain-diana/unsigned.hex','Evidence/qorechain-diana/detached.json','Evidence/qorechain-diana/build.py','Evidence/qorechain-diana/LICENSE','Evidence/qorechain-diana/replay.mjs','Evidence/qorechain-diana/fixtures/lifecycle.json','Evidence/qorechain-diana/examples/lifecycle.mjs'}:
                   raise SystemExit('Unapproved file type: '+name)
               if p.suffix == '.md':
                   for link in re.findall(r'\]\(([^)]+)\)',p.read_text()):
@@ -25,3 +25,26 @@ jobs:
                       if not dest.is_relative_to(root) or not dest.exists():
                           raise SystemExit(f'{name} missing {link}')
           CHECK
+  diana:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Evidence/qorechain-diana
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Rebuild and verify offline evidence
+        run: |
+          python3 build.py
+          sha256sum -c SHA256SUMS
+          node replay.mjs > "$RUNNER_TEMP/diana.txt"
+          cat "$RUNNER_TEMP/diana.txt"
+          diff -u results.txt "$RUNNER_TEMP/diana.txt"
+      - name: Cross-check with Cosmos protobuf types
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund cosmjs-types@0.10.1
+          node cosmos-check.cjs
