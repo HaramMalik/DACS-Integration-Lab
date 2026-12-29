@@ -4,6 +4,7 @@ Independent observations and synthetic examples. Provider names identify test su
 
 | System | Review question |
 | --- | --- |
+| [Delivery attempts](delivery-attempts/) | Which retry did the receiver acknowledge? Inspect 15 verdicts and signed records. |
 | [QoreChain Diana](qorechain-diana/) | Can a Cosmos transaction body preserve a DACS-5 bundle commitment offline? |
 | [MCP tool results](mcp/) | Can another reviewer match the output to the intended call? Explore 20 profiles. |
 | [Paymentwall](paymentwall/) | Can a retry credit the same purchase twice? |

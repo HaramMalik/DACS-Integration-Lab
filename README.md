@@ -43,6 +43,7 @@ A signed settlement record alone cannot establish payment finality. The offline 
 
 | System | Review question |
 | --- | --- |
+| [Delivery attempts](Evidence/delivery-attempts/) | Which retry did the receiver acknowledge? Inspect 15 verdicts and signed records. |
 | [QoreChain Diana](Evidence/qorechain-diana/) | Can a Cosmos transaction body preserve a DACS-5 bundle commitment offline? |
 | [InsumerAPI](Evidence/insumerapi/) | Was the attestation valid at order time? |
 | [MCP tool results](Evidence/mcp/) | Can another reviewer match the output to the intended call? Explore 20 profiles. |

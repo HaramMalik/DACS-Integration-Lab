@@ -1,0 +1,120 @@
+# DACS Integration Lab · Signed record sheet
+
+[Return to the 15 verdicts](README.md)
+
+These are disposable test identities. Each block preserves exact bytes using standard Base64. Decode each value once. The labels, body references and expected outcomes are review notes outside the signatures.
+
+## Verification guide
+
+1. Decode the two raw 32-byte Ed25519 public keys. Use the sender key for dispatch and the receiver key for acknowledgments. Verify the signature directly over each decoded message before parsing it. The two negative controls `edited` and `outside` should fail.
+2. Compute SHA-256 over each decoded body as supplied. Compare the hex value with the signed `raw` field after its `sha256:` prefix.
+3. Parse that same body as UTF-8 JSON. Remove the top-level `delivery_evidence_digest` field. For these flat string records, sort keys, serialize compactly without escaping non-ASCII characters and hash the UTF-8 bytes. Compare with both `content` and the removed value. Only `stale` should have an inconsistent embedded digest.
+4. Compare signed order, receiver and attempt against dispatch A. A missing attempt cannot identify A. Exclude B from the A review. Treat an exact duplicate once. Flag different raw hashes for the same attempt as conflicting, even if the content digests agree. The Lab quarantines a batch containing a bad signature. These are study-specific review rules.
+5. Compare your findings with the results table. The public keys establish internal consistency only. Real deployments require independent trust in each key and the uniqueness of each attempt.
+
+## Public keys
+
+### Ed25519
+
+```text
+sender usbA66rkTuWJ/GaUpL2gHYECv/TaZKw0OFAFb57vUck=
+receiver GAvfgi4oVB+JW6DXzFR0QWBt08VO9eQC8YLBBFUJuj0=
+```
+
+## Synthetic report bytes
+
+Both dispatches use the original body. The changed report has its own valid digest. The stale report retains an earlier digest.
+
+### Bodies
+
+```text
+changed eyJkZWxpdmVyeV9ldmlkZW5jZV9kaWdlc3QiOiJzaGEyNTY6ZDhkMWVmODVjZGE0NzEyNmQ1ZTEzM2I2NmFhM2QxNDg1ZWVmZTQ4Yzg4NjkxNWYyNTQ3MjE4MzZiOGUzOGNmZiIsInJlcG9ydCI6InN5bnRoZXRpYy00MyIsInRpdGxlIjoiQ2Fmw6kifQ==
+original eyJkZWxpdmVyeV9ldmlkZW5jZV9kaWdlc3QiOiJzaGEyNTY6YWZiNmIyMjMxNDdkMTZjMmJiMzNjZTgzNTFlMzZjYjQ2YTNiYmE0OTE5OTU3YTFhMWQ2NzdiNzZiMjc3MGIzNCIsInJlcG9ydCI6InN5bnRoZXRpYy00MiIsInRpdGxlIjoiQ2Fmw6kifQ==
+pretty ewogICJ0aXRsZSI6ICJDYWbDqSIsCiAgInJlcG9ydCI6ICJzeW50aGV0aWMtNDIiLAogICJkZWxpdmVyeV9ldmlkZW5jZV9kaWdlc3QiOiAic2hhMjU2OmFmYjZiMjIzMTQ3ZDE2YzJiYjMzY2U4MzUxZTM2Y2I0NmEzYmJhNDkxOTk1N2ExYTFkNjc3Yjc2YjI3NzBiMzQiCn0=
+stale eyJkZWxpdmVyeV9ldmlkZW5jZV9kaWdlc3QiOiJzaGEyNTY6YWZiNmIyMjMxNDdkMTZjMmJiMzNjZTgzNTFlMzZjYjQ2YTNiYmE0OTE5OTU3YTFhMWQ2NzdiNzZiMjc3MGIzNCIsInJlcG9ydCI6InN5bnRoZXRpYy00MyIsInRpdGxlIjoiQ2Fmw6kifQ==
+```
+
+## Sender dispatches
+
+### dispatch / A
+
+```text
+body original
+message eyJhdHRlbXB0IjoiQSIsImNvbnRlbnQiOiJzaGEyNTY6YWZiNmIyMjMxNDdkMTZjMmJiMzNjZTgzNTFlMzZjYjQ2YTNiYmE0OTE5OTU3YTFhMWQ2NzdiNzZiMjc3MGIzNCIsImRvbWFpbiI6ImRhY3MtbGFiL2Rpc3BhdGNoL3YxIiwib3JkZXIiOiJvcmRlci00MiIsInJhdyI6InNoYTI1NjozNDU0ZjEyYzlkMTg4OGYyOTdiZmUwMWI0YTIyODNhNWNkMTA3NTQwNTcxNmU3NDQ5OWVjMjI1YzI2ZjY4Y2JmIiwicmVjZWl2ZXIiOiJsYWItcmVjZWl2ZXIifQ==
+signature zU41AwE3qXLz8BjmY4GAuB/FHmCiY5bhFMMAYvE3DWreMXoNTGfU02jJ7I6ZfCKjm+28yFXiewYM9wOgPyORDw==
+```
+
+### dispatch / B
+
+```text
+body original
+message eyJhdHRlbXB0IjoiQiIsImNvbnRlbnQiOiJzaGEyNTY6YWZiNmIyMjMxNDdkMTZjMmJiMzNjZTgzNTFlMzZjYjQ2YTNiYmE0OTE5OTU3YTFhMWQ2NzdiNzZiMjc3MGIzNCIsImRvbWFpbiI6ImRhY3MtbGFiL2Rpc3BhdGNoL3YxIiwib3JkZXIiOiJvcmRlci00MiIsInJhdyI6InNoYTI1NjozNDU0ZjEyYzlkMTg4OGYyOTdiZmUwMWI0YTIyODNhNWNkMTA3NTQwNTcxNmU3NDQ5OWVjMjI1YzI2ZjY4Y2JmIiwicmVjZWl2ZXIiOiJsYWItcmVjZWl2ZXIifQ==
+signature Nw2Rq3HiHHrgaVfMV2JSsLqwl6kZYnbjnePwQbDA4jWHZGQmm1B3fNxhsPdqxkEyTZ4WW3A3BiuRzB3d5G2NCA==
+```
+
+## Receiver acknowledgments
+
+### acks / a
+
+```text
+body original
+message eyJkb21haW4iOiJkYWNzLWxhYi9hY2svdjEiLCJvcmRlciI6Im9yZGVyLTQyIiwicmVjZWl2ZXIiOiJsYWItcmVjZWl2ZXIiLCJhdHRlbXB0IjoiQSIsInJhdyI6InNoYTI1NjozNDU0ZjEyYzlkMTg4OGYyOTdiZmUwMWI0YTIyODNhNWNkMTA3NTQwNTcxNmU3NDQ5OWVjMjI1YzI2ZjY4Y2JmIiwiY29udGVudCI6InNoYTI1NjphZmI2YjIyMzE0N2QxNmMyYmIzM2NlODM1MWUzNmNiNDZhM2JiYTQ5MTk5NTdhMWExZDY3N2I3NmIyNzcwYjM0In0=
+signature qsDaAYcXr/qEvermBe0hKD+1SZwfZA1XZEK2eQFj8CssKcqfHfXlDyu/t/hlV+XYUHHYBldQVMlxCSAhUUrfDw==
+```
+
+### acks / b
+
+```text
+body original
+message eyJkb21haW4iOiJkYWNzLWxhYi9hY2svdjEiLCJvcmRlciI6Im9yZGVyLTQyIiwicmVjZWl2ZXIiOiJsYWItcmVjZWl2ZXIiLCJhdHRlbXB0IjoiQiIsInJhdyI6InNoYTI1NjozNDU0ZjEyYzlkMTg4OGYyOTdiZmUwMWI0YTIyODNhNWNkMTA3NTQwNTcxNmU3NDQ5OWVjMjI1YzI2ZjY4Y2JmIiwiY29udGVudCI6InNoYTI1NjphZmI2YjIyMzE0N2QxNmMyYmIzM2NlODM1MWUzNmNiNDZhM2JiYTQ5MTk5NTdhMWExZDY3N2I3NmIyNzcwYjM0In0=
+signature +9W3E0Y3xK5Y3bmdL/SwaqNnh8nk32Or6lM/l+UgEmKcrq1vom/2PxHBfeufu2BVOhSaaeBOorxQcA2y1B9aAQ==
+```
+
+### acks / noId
+
+```text
+body original
+message eyJkb21haW4iOiJkYWNzLWxhYi9hY2svdjEiLCJvcmRlciI6Im9yZGVyLTQyIiwicmVjZWl2ZXIiOiJsYWItcmVjZWl2ZXIiLCJhdHRlbXB0IjpudWxsLCJyYXciOiJzaGEyNTY6MzQ1NGYxMmM5ZDE4ODhmMjk3YmZlMDFiNGEyMjgzYTVjZDEwNzU0MDU3MTZlNzQ0OTllYzIyNWMyNmY2OGNiZiIsImNvbnRlbnQiOiJzaGEyNTY6YWZiNmIyMjMxNDdkMTZjMmJiMzNjZTgzNTFlMzZjYjQ2YTNiYmE0OTE5OTU3YTFhMWQ2NzdiNzZiMjc3MGIzNCJ9
+signature lcu0KaJe9E0Ht8nDmUldBqNkVhxHhisBHwitWjOEmVip6sJKMbFEiSmWxuJxeUYSezExXOesk/4Z90GZQSyyCQ==
+```
+
+### acks / pretty
+
+```text
+body pretty
+message eyJkb21haW4iOiJkYWNzLWxhYi9hY2svdjEiLCJvcmRlciI6Im9yZGVyLTQyIiwicmVjZWl2ZXIiOiJsYWItcmVjZWl2ZXIiLCJhdHRlbXB0IjoiQSIsInJhdyI6InNoYTI1Njo5YzUwYzQ2MTE4MjZlNGU0NTFjNDZhYzA4ZDVlNTI1NGY2MDVmNWEwOGExYjQ4YjEyYzI5NDdiNjcyNGJlZTg3IiwiY29udGVudCI6InNoYTI1NjphZmI2YjIyMzE0N2QxNmMyYmIzM2NlODM1MWUzNmNiNDZhM2JiYTQ5MTk5NTdhMWExZDY3N2I3NmIyNzcwYjM0In0=
+signature uvqDCYDMSmVTju7hqS92K+s+1ifsCmKh14LDaRZd8TMfRRVFMNAkW0aAWYCbm9cAHobxsqj6xaMnXmnOVMpQCQ==
+```
+
+### acks / changed
+
+```text
+body changed
+message eyJkb21haW4iOiJkYWNzLWxhYi9hY2svdjEiLCJvcmRlciI6Im9yZGVyLTQyIiwicmVjZWl2ZXIiOiJsYWItcmVjZWl2ZXIiLCJhdHRlbXB0IjoiQSIsInJhdyI6InNoYTI1NjplNmM1NjllNmUxODUyOTBiY2EwM2RhMWI4NDFmNTUzNGVlNmI5ZjY5MGY5OTRjZjcyODZkNWUxNjdkMzFiN2EwIiwiY29udGVudCI6InNoYTI1NjpkOGQxZWY4NWNkYTQ3MTI2ZDVlMTMzYjY2YWEzZDE0ODVlZWZlNDhjODg2OTE1ZjI1NDcyMTgzNmI4ZTM4Y2ZmIn0=
+signature GLLnLN42Q67yc43y0CktYlU2xZIHIOBjwq9T3jR/BAgs/aCmnBrLLleoDQw4wMbkhLW2/KgUOH2Ff7tXX2hnAg==
+```
+
+### acks / stale
+
+```text
+body stale
+message eyJkb21haW4iOiJkYWNzLWxhYi9hY2svdjEiLCJvcmRlciI6Im9yZGVyLTQyIiwicmVjZWl2ZXIiOiJsYWItcmVjZWl2ZXIiLCJhdHRlbXB0IjoiQSIsInJhdyI6InNoYTI1NjoxZDRhYmUzMjRjYjYxOGZkZDQxNGJkN2YwMWNiM2NiODhiZGI1MDNkMjBmYWM5ZTNkM2VjMDcxYTk5N2ExMTUzIiwiY29udGVudCI6InNoYTI1NjpkOGQxZWY4NWNkYTQ3MTI2ZDVlMTMzYjY2YWEzZDE0ODVlZWZlNDhjODg2OTE1ZjI1NDcyMTgzNmI4ZTM4Y2ZmIn0=
+signature jpjp1ze5HYTsrb75AlpUD0OIG1RvwApYxnSpEadz0Up7FpBsMoyhvjTBf5tEcX0lPNO2mRhLlMKNp8RetmtNAg==
+```
+
+### acks / outside
+
+```text
+body original
+message eyJkb21haW4iOiJkYWNzLWxhYi9hY2svdjEiLCJvcmRlciI6Im9yZGVyLTQyIiwicmVjZWl2ZXIiOiJsYWItcmVjZWl2ZXIiLCJhdHRlbXB0IjoiQSIsInJhdyI6InNoYTI1NjozNDU0ZjEyYzlkMTg4OGYyOTdiZmUwMWI0YTIyODNhNWNkMTA3NTQwNTcxNmU3NDQ5OWVjMjI1YzI2ZjY4Y2JmIiwiY29udGVudCI6InNoYTI1NjphZmI2YjIyMzE0N2QxNmMyYmIzM2NlODM1MWUzNmNiNDZhM2JiYTQ5MTk5NTdhMWExZDY3N2I3NmIyNzcwYjM0In0=
+signature gZ4dhjOJD8jBRAANB/54hpwovt250KPYNoTy7m8fMIdP7K+NDF61vI129Svlv/mn+5KlmaI8E6ZaFJqaNv0MAg==
+```
+
+### acks / edited
+
+```text
+body original
+message eyJkb21haW4iOiJkYWNzLWxhYi9hY2svdjEiLCJvcmRlciI6Im9yZGVyLTQyIiwicmVjZWl2ZXIiOiJsYWItcmVjZWl2ZXIiLCJhdHRlbXB0IjoiQSIsInJhdyI6InNoYTI1NjozNDU0ZjEyYzlkMTg4OGYyOTdiZmUwMWI0YTIyODNhNWNkMTA3NTQwNTcxNmU3NDQ5OWVjMjI1YzI2ZjY4Y2JmIiwiY29udGVudCI6InNoYTI1NjphZmI2YjIyMzE0N2QxNmMyYmIzM2NlODM1MWUzNmNiNDZhM2JiYTQ5MTk5NTdhMWExZDY3N2I3NmIyNzcwYjM0In0=
+signature +9W3E0Y3xK5Y3bmdL/SwaqNnh8nk32Or6lM/l+UgEmKcrq1vom/2PxHBfeufu2BVOhSaaeBOorxQcA2y1B9aAQ==
+```
+
