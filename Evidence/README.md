@@ -4,6 +4,7 @@ Independent observations and synthetic examples. Provider names identify test su
 
 | System | Review question |
 | --- | --- |
+| [Purchase order revisions](order-review/) | Can a supplier accept Friday when the buyer approved Monday and a rule allowed Wednesday? |
 | [Decision checks](decision-checks/) | Can a valid record belong to the wrong event? Six offline studies with 37 outcomes. |
 | [Delivery attempts](delivery-attempts/) | Which retry did the receiver acknowledge? Inspect 15 verdicts and signed records. |
 | [QoreChain Diana](qorechain-diana/) | Can a Cosmos transaction body preserve a DACS-5 bundle commitment offline? |
