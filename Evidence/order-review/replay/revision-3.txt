@@ -1,0 +1,105 @@
+{
+  "agreementVersion": "1",
+  "jobId": "lab-50-replay-r3",
+  "listingRef": {
+    "listingId": "lab-order-review",
+    "version": 1,
+    "contentHash": "5e290ce872f0a5cb69bd5910aded76f07e70bf0f03333ad628aa1f4f1327a756"
+  },
+  "parties": [
+    {
+      "role": "buyer",
+      "bundleHash": "a66053be982e064d166f1f09e7730c6e48817a1e54a1c71d7fde088282bdbba2",
+      "primaryClaim": "key:b48ace5e0879bd734ec21716b3a991b31b5b4fb705226b709be35423b4c1588b",
+      "vetRecordRef": {
+        "anchor": {
+          "kind": "https",
+          "locator": "https://example.invalid/buyer"
+        },
+        "contentHash": "bfa978a3fc2ef86865d9114b311d38567fae7cbcffd99804aac1b18dad607315"
+      }
+    },
+    {
+      "role": "seller",
+      "bundleHash": "054bb9dc9c3ffdfed2aa0720233d5d862495aa238aebcf8359e4b176e543b1d8",
+      "primaryClaim": "key:09250d7ee1fd058132a63030090f4eb61befa0c48044130c140bc753efe581bb",
+      "vetRecordRef": {
+        "anchor": {
+          "kind": "https",
+          "locator": "https://example.invalid/seller"
+        },
+        "contentHash": "064f571e096df2b71426cace5e00b37a10ed5a48e14decacf609be52f145360c"
+      }
+    }
+  ],
+  "generatedAt": 1799140200000,
+  "derivedFromPattern": "fixed-price",
+  "terms": {
+    "price": {
+      "amount": "50000",
+      "currency": "USD"
+    },
+    "deliverable": {
+      "deliverableType": "external",
+      "hash": "c8fb60db4c3614f7054e46646e4f579f7b3d367cc827f46f19cc0526e6d64068"
+    },
+    "deadline": 1799143800000,
+    "additionalTerms": {
+      "orderReview": {
+        "profile": "lab-split-delivery-v2",
+        "order": {
+          "approval": "A3",
+          "approved_by": "Person",
+          "buyer": "Academy A",
+          "deliveries": [
+            {
+              "due": "2027-01-07",
+              "id": "D1",
+              "qty": 30
+            },
+            {
+              "due": "2027-01-13",
+              "id": "D2",
+              "qty": 20
+            }
+          ],
+          "line": "L1",
+          "order": "LAB-50",
+          "revision": 3,
+          "site": "Site 1",
+          "supplier": "Supplier B",
+          "approvalScope": [
+            "D1"
+          ]
+        },
+        "previousAgreement": "4632ddc39f410a5217694916ddcc7e289483264dc18a8df50939415d438da6d6",
+        "deliveryApprovals": {
+          "D1": {
+            "revision": 3,
+            "approval": "A3",
+            "approvedDue": "2027-01-07",
+            "orderDigest": "fffa06fca0f40a5415cd6fba5b9c1350c2eabab3946fca3df6ba9c06bb16f72f"
+          },
+          "D2": {
+            "revision": 1,
+            "approval": "A1",
+            "approvedDue": "2027-01-11",
+            "orderDigest": "4fe1a011a8850fc98395e5c8577f1025f13560651d63629c276b119781038196"
+          }
+        }
+      }
+    }
+  },
+  "signatures": [
+    {
+      "party": "key:b48ace5e0879bd734ec21716b3a991b31b5b4fb705226b709be35423b4c1588b",
+      "algorithm": "ed25519",
+      "value": "3NGih3jzt5tbsJOCArbSlLQzqZH8zEkJZk2F-wvay8VQKChb9u5TP2Qmmc_dCPFFBthyibMVbK7k1dTWIiXbCw"
+    },
+    {
+      "party": "key:09250d7ee1fd058132a63030090f4eb61befa0c48044130c140bc753efe581bb",
+      "algorithm": "ed25519",
+      "value": "5AKVm72N7JZWjtugA4Ehw8MzDgFU3jKDWzr1iKSJvm1ZlTF1Z_mS6BHPbiKj8ztZDJ6IRaju3_mqiKh3et38Ag"
+    }
+  ]
+}
